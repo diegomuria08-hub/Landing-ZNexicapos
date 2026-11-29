@@ -24,8 +24,8 @@ En el archivo `.env` local y en el panel de **Environment en Render**:
 
 ```env
 PROVISIONING_API_URL=http://31.70.159.200/znexica.com/api/provisioning/tenant
-PROVISIONING_API_USER=dannysmuria
-PROVISIONING_API_PASSWORD=rtdg2049
+PROVISIONING_API_USER=<TU_PROVISIONING_API_USER>
+PROVISIONING_API_PASSWORD=<TU_PROVISIONING_API_PASSWORD>
 ```
 
 > **Regla de Seguridad**: Ninguna credencial ni contraseña se sube al repositorio Git. Ambas variables se leen estrictamente desde el entorno.
@@ -40,8 +40,8 @@ PROVISIONING_API_PASSWORD=rtdg2049
 * **URL**: `http://31.70.159.200/znexica.com/api/provisioning/tenant`
 * **Pestaña Authorization**:
   * **Type**: `Basic Auth`
-  * **Username**: `dannysmuria`
-  * **Password**: `rtdg2049`
+  * **Username**: `{{provisioningUser}}` (valor de `PROVISIONING_API_USER` en `.env` / Render)
+  * **Password**: `{{provisioningPassword}}` (valor de `PROVISIONING_API_PASSWORD` en `.env` / Render)
 * **Pestaña Headers**:
   * `Content-Type`: `application/json`
   * `Accept`: `application/json`
@@ -76,8 +76,8 @@ PROVISIONING_API_PASSWORD=rtdg2049
 * **URL**: `http://31.70.159.200/znexica.com/api/provisioning/user-status`
 * **Pestaña Authorization**:
   * **Type**: `Basic Auth`
-  * **Username**: `dannysmuria`
-  * **Password**: `rtdg2049`
+  * **Username**: `{{provisioningUser}}`
+  * **Password**: `{{provisioningPassword}}`
 * **Pestaña Headers**:
   * `Content-Type`: `application/json`
   * `Accept`: `application/json`
