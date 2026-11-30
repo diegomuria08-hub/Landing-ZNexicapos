@@ -96,6 +96,7 @@ PLANS_INFO = {
 async def submit_payment(
     plan_code: str = Form(...),
     payment_method: str = Form(...),
+    payment_method_id: Optional[int] = Form(None),
     reference_last4: str = Form(...),
     full_name: str = Form(...),
     phone: str = Form(...),
@@ -114,6 +115,29 @@ async def submit_payment(
     plan_meta = PLANS_INFO[plan_key]
     official_code = plan_meta["code"]
     remote_plan_code = plan_meta.get("remote_plan", "PRO")
+
+    # El medio debe seguir activo en la base de datos; no aceptar títulos inventados
+    # ni métodos que el administrador ya desactivó o eliminó.
+    payment_method_query = db.query(models.MetodoPago).filter(
+        models.MetodoPago.esta_activo.is_(True)
+    )
+    if payment_method_id is not None:
+        selected_payment_method = payment_method_query.filter(
+            models.MetodoPago.id == payment_method_id
+        ).first()
+    else:
+        # Compatibilidad temporal con clientes que aún envían solo el título.
+        selected_payment_method = payment_method_query.filter(
+            models.MetodoPago.titulo == payment_method.strip()
+        ).first()
+    if not selected_payment_method:
+        raise HTTPException(status_code=400, detail="El método de pago seleccionado ya no está disponible. Actualiza la página y elige uno activo.")
+
+    payment_reference = (reference_last4 or "").strip()
+    if not payment_reference or payment_reference == "PAGO-WEB":
+        raise HTTPException(status_code=400, detail="Completa los datos de referencia del pago.")
+    if selected_payment_method.tipo_metodo != "efectivo" and proof_file is None:
+        raise HTTPException(status_code=400, detail="Adjunta el comprobante de pago para el método seleccionado.")
 
     # Validar correo
     clean_email = email.strip().lower() if (email and email.strip()) else None
@@ -208,8 +232,8 @@ async def submit_payment(
         suscripcion.codigo_plan = official_code
         suscripcion.nombre_plan = plan_meta["name"]
         suscripcion.monto_usd = plan_meta["price"]
-        suscripcion.metodo_pago = payment_method
-        suscripcion.referencia_ultimos4 = reference_last4.strip() or "PAGO-WEB"
+        suscripcion.metodo_pago = selected_payment_method.titulo
+        suscripcion.referencia_ultimos4 = payment_reference
         if saved_file_path:
             suscripcion.ruta_comprobante = saved_file_path
         suscripcion.estado = initial_status
@@ -223,8 +247,8 @@ async def submit_payment(
             codigo_plan=official_code,
             nombre_plan=plan_meta["name"],
             monto_usd=plan_meta["price"],
-            metodo_pago=payment_method,
-            referencia_ultimos4=reference_last4.strip() or "PAGO-WEB",
+            metodo_pago=selected_payment_method.titulo,
+            referencia_ultimos4=payment_reference,
             ruta_comprobante=saved_file_path,
             estado=initial_status,
             tiene_web=plan_meta["has_web"],

@@ -1078,7 +1078,7 @@ function formatUsdPrice(amount) {
 function openCheckoutModal(planCode, planName, planPrice) {
   const code = planCode || 'BEGINNER';
   const name = planName || 'Plan Beginner (Hasta 5 artículos/factura)';
-  const price = Number(planPrice || 5);
+  const price = Number(planPrice ?? 5);
   pendingPlan = { code, name, price };
 
   const session = getClientSession();
@@ -1092,7 +1092,7 @@ function openCheckoutModal(planCode, planName, planPrice) {
 function proceedToCheckout(planCode, planName, planPrice) {
   const code = planCode || 'BEGINNER';
   const name = planName || 'Plan Beginner (Hasta 5 artículos/factura)';
-  const price = Number(planPrice || 5);
+  const price = Number(planPrice ?? 5);
   currentPlanInfo = { code, name, price };
   const session = getClientSession();
 
@@ -1172,7 +1172,11 @@ async function handlePaymentSubmit(event) {
   const select = document.getElementById('paymentMethodSelect');
   const methodId = parseInt(select ? select.value : 0);
   const selectedMethodObj = (availablePaymentMethods || []).find(m => m.id === methodId);
-  const paymentMethodText = selectedMethodObj ? selectedMethodObj.titulo : 'Pago Móvil';
+  if (!selectedMethodObj) {
+    alert('No hay un método de pago activo seleccionado. Actualiza la página y vuelve a intentarlo.');
+    return;
+  }
+  const paymentMethodText = selectedMethodObj.titulo;
   let referenceLast4 = 'PAGO-WEB';
   let proofFile = null;
 
@@ -1225,6 +1229,7 @@ async function handlePaymentSubmit(event) {
   formData.append('phone', phone);
   formData.append('password', password);
   formData.append('payment_method', paymentMethodText);
+  formData.append('payment_method_id', String(selectedMethodObj.id));
   formData.append('reference_last4', referenceLast4);
   if (proofFile) {
     formData.append('proof_file', proofFile);
@@ -1256,7 +1261,7 @@ async function handlePaymentSubmit(event) {
     const cleanSellerPhone = getAdminWhatsAppNumber();
 
     const planTitle = data.nombre_plan || currentPlanInfo.name || 'Plan Beginner (Hasta 5 artículos/factura)';
-    const planAmount = Number(data.monto_usd || currentPlanInfo.price || 5).toFixed(2);
+    const planAmount = Number(data.monto_usd ?? currentPlanInfo.price ?? 5).toFixed(2);
 
     const waMsg = encodeURIComponent(
       `🔔 *NUEVO PAGO DE SUSCRIPCIÓN — ZNexica POS*\n\n` +

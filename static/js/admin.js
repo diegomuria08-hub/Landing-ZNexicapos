@@ -656,9 +656,17 @@ function filterSubscriptions() {
   const selectedStatus = statusFilter ? statusFilter.value : 'all';
   const selectedPlan = planFilter ? planFilter.value : 'all';
 
+  const canonicalPlan = (code) => {
+    const normalized = String(code || '').toUpperCase().trim();
+    if (['BEGINNER', 'BASIC', 'FREE', 'NC_500'].includes(normalized)) return 'BEGINNER';
+    if (['PRO', 'NC_1000'].includes(normalized)) return 'PRO';
+    if (['ULTRA', 'NC_2500'].includes(normalized)) return 'ULTRA';
+    return normalized;
+  };
+
   const filtered = adminSubscriptions.filter(sub => {
     const matchesStatus = selectedStatus === 'all' || sub.estado === selectedStatus;
-    const matchesPlan = selectedPlan === 'all' || sub.codigo_plan === selectedPlan;
+    const matchesPlan = selectedPlan === 'all' || canonicalPlan(sub.codigo_plan) === selectedPlan;
     const clientName = (sub.usuario && sub.usuario.nombre_completo) ? sub.usuario.nombre_completo.toLowerCase() : '';
     const clientPhone = (sub.usuario && sub.usuario.telefono) ? sub.usuario.telefono.toLowerCase() : '';
     const ref = sub.referencia_ultimos4 ? sub.referencia_ultimos4.toLowerCase() : '';
