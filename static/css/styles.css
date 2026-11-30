@@ -4843,5 +4843,259 @@ body {
   }
 }
 
+/* ==========================================================================
+   SISTEMA VISUAL DE 4 PLANES POR RANGOS:
+   1) RANGO PLATA (Beginner $5/mes)
+   2) RANGO ORO (Pro $7.50/mes)
+   3) RANGO NEÓN DRAGON BALL (Ultra $10/mes • Sin Límites)
+   4) PRÓXIMAMENTE (Facturación Electrónica -> WhatsApp)
+   ========================================================================== */
+
+.plans-grid.plans-grid-4 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.65rem;
+  align-items: stretch;
+}
+
+@media (min-width: 768px) and (max-width: 1239px) {
+  .plans-grid.plans-grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.6rem;
+  }
+}
+
+@media (min-width: 1240px) {
+  .plans-grid.plans-grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.35rem;
+  }
+}
+
+/* 1. RANGO PLATA (PLAN BEGINNER $5/mes) */
+.plan-card.plan-tier-silver {
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 55%, #f1f5f9 100%);
+  border: 2px solid #94a3b8;
+  box-shadow: 0 8px 24px rgba(100, 116, 139, 0.14);
+}
+
+.plan-card.plan-tier-silver:hover {
+  border-color: #64748b;
+  box-shadow: 0 14px 32px rgba(71, 85, 105, 0.22);
+}
+
+.plan-badge.badge-tier-silver {
+  background: linear-gradient(135deg, #475569 0%, #64748b 50%, #334155 100%);
+  color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 12px rgba(71, 85, 105, 0.28);
+}
+
+.plan-tier-silver .plan-price {
+  color: #334155;
+}
+
+.pill-tier-silver {
+  background: #e2e8f0;
+  border: 1px solid #94a3b8;
+  color: #1e293b;
+}
+
+.plan-tier-silver .check-icon {
+  color: #475569;
+}
+
+.btn-tier-silver {
+  background: linear-gradient(135deg, #475569 0%, #334155 100%);
+  color: #ffffff;
+  border: 1.5px solid #334155;
+  box-shadow: 0 4px 14px rgba(51, 65, 85, 0.22);
+}
+
+.btn-tier-silver:hover {
+  background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(30, 41, 59, 0.32);
+}
+
+/* 2. RANGO ORO (PLAN PRO $7.50/mes) */
+.plan-card.plan-tier-gold {
+  background: linear-gradient(180deg, #fffbeb 0%, #ffffff 55%, #fef3c7 100%);
+  border: 2px solid #f59e0b;
+  box-shadow: 0 10px 28px rgba(245, 158, 11, 0.2);
+}
+
+.plan-card.plan-tier-gold:hover {
+  border-color: #d97706;
+  box-shadow: 0 16px 36px rgba(217, 119, 6, 0.3);
+}
+
+.plan-badge.badge-tier-gold {
+  background: linear-gradient(135deg, #b45309 0%, #f59e0b 50%, #d97706 100%);
+  color: #ffffff;
+  border: 1px solid #fde68a;
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35);
+}
+
+.plan-tier-gold .plan-name {
+  color: #78350f;
+}
+
+.plan-tier-gold .plan-price {
+  color: #b45309;
+}
+
+.pill-tier-gold {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+}
+
+.plan-tier-gold .check-icon {
+  color: #d97706;
+}
+
+.btn-tier-gold {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #ffffff;
+  border: 1.5px solid #b45309;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.32);
+}
+
+.btn-tier-gold:hover {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(180, 83, 9, 0.42);
+}
+
+/* 3. RANGO NEÓN DRAGON BALL (PLAN ULTRA $10/mes — KI AURA / ALTO CONTRASTE) */
+@keyframes dbzKiAura {
+  0%, 100% {
+    box-shadow: 0 0 18px rgba(0, 240, 255, 0.42), 0 0 36px rgba(168, 85, 247, 0.28), inset 0 0 18px rgba(0, 240, 255, 0.12);
+    border-color: #00f0ff;
+  }
+  50% {
+    box-shadow: 0 0 26px rgba(250, 204, 21, 0.52), 0 0 48px rgba(0, 240, 255, 0.38), inset 0 0 24px rgba(250, 204, 21, 0.14);
+    border-color: #facc15;
+  }
+}
+
+.plan-card.plan-tier-ultra-neon {
+  background: radial-gradient(circle at top right, rgba(168, 85, 247, 0.24), transparent 55%),
+              radial-gradient(circle at bottom left, rgba(0, 240, 255, 0.2), transparent 55%),
+              linear-gradient(155deg, #070b19 0%, #0f172a 50%, #171136 100%);
+  border: 2.5px solid #00f0ff;
+  color: #f8fafc;
+  animation: dbzKiAura 3.5s infinite ease-in-out;
+}
+
+.plan-card.plan-tier-ultra-neon:hover {
+  transform: translateY(-6px);
+}
+
+.plan-badge.badge-tier-ultra {
+  background: linear-gradient(135deg, #facc15 0%, #f97316 55%, #ef4444 100%);
+  color: #090d16;
+  font-weight: 900;
+  border: 1.5px solid #fef08a;
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.7);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.plan-tier-ultra-neon .plan-name {
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
+  letter-spacing: 0.4px;
+}
+
+.plan-tier-ultra-neon .plan-price {
+  color: #fde047;
+  text-shadow: 0 0 16px rgba(250, 204, 21, 0.55);
+}
+
+.plan-tier-ultra-neon .plan-period {
+  color: #7dd3fc;
+  font-weight: 600;
+}
+
+.pill-tier-ultra {
+  background: rgba(0, 240, 255, 0.14);
+  border: 1px solid #00f0ff;
+  color: #67e8f9;
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+}
+
+.plan-tier-ultra-neon .plan-desc {
+  color: #e2e8f0;
+}
+
+.plan-tier-ultra-neon .plan-features li {
+  color: #f1f5f9;
+}
+
+.plan-tier-ultra-neon .plan-features li strong {
+  color: #fde047;
+}
+
+.plan-tier-ultra-neon .check-icon {
+  color: #00f0ff;
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.7);
+}
+
+.btn-tier-ultra {
+  background: linear-gradient(135deg, #00f0ff 0%, #3b82f6 55%, #9333ea 100%);
+  color: #ffffff;
+  font-weight: 800;
+  border: 1.5px solid #67e8f9;
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.45);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.btn-tier-ultra:hover {
+  background: linear-gradient(135deg, #facc15 0%, #f97316 100%);
+  color: #090d16;
+  border-color: #fef08a;
+  box-shadow: 0 0 26px rgba(250, 204, 21, 0.75);
+  text-shadow: none;
+}
+
+/* 4. TARJETA PRÓXIMAMENTE (FACTURACIÓN ELECTRÓNICA -> WHATSAPP) */
+.plan-card.plan-tier-coming-soon {
+  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 60%, #f8fafc 100%);
+  border: 2px dashed #10b981;
+  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.1);
+}
+
+.plan-badge.badge-tier-soon {
+  background: #0f172a;
+  color: #34d399;
+  border: 1px solid #10b981;
+}
+
+.plan-price.plan-price-soon {
+  font-size: 1.65rem;
+  color: #059669;
+}
+
+.pill-tier-soon {
+  background: #d1fae5;
+  border: 1px solid #34d399;
+  color: #065f46;
+}
+
+.btn-tier-soon {
+  background: #25d366;
+  color: #ffffff;
+  border: 1.5px solid #16a34a;
+  box-shadow: 0 6px 16px rgba(37, 211, 102, 0.28);
+}
+
+.btn-tier-soon:hover {
+  background: #16a34a;
+  color: #ffffff;
+  box-shadow: 0 8px 22px rgba(22, 163, 74, 0.38);
+}
+
+
 
 

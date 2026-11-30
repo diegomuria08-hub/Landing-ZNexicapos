@@ -73,9 +73,8 @@ def update_subscription_status(
                 from app.services.provisioning import provision_tenant_sync, ProvisioningConflictError
                 empresa = usuario.nombre_empresa or f"Negocio de {usuario.nombre_completo}"
                 email_admin = usuario.email or f"{usuario.telefono}@minipos-user.com"
-                plan_to_provision = (sub.codigo_plan or "PRO").strip().upper()
-                if plan_to_provision not in ("FREE", "BASIC", "PRO"):
-                    plan_to_provision = "PRO"
+                raw_code = (sub.codigo_plan or "PRO").strip().upper()
+                plan_to_provision = "BASIC" if raw_code in ("BEGINNER", "BASIC", "FREE") else "PRO"
                 try:
                     remote_resp = provision_tenant_sync(
                         company_name=empresa,
@@ -102,12 +101,12 @@ def update_subscription_status(
                     sync_msg_detail = str(e)
         elif new_status == "rechazado":
             usuario.esta_bloqueado = True
-            usuario.motivo_bloqueo = "Pago del lote de Números de Control rechazado por el administrador. Regulariza tu recarga."
+            usuario.motivo_bloqueo = "Pago de suscripción mensual rechazado por el administrador. Regulariza tu pago para activar el acceso."
             db.query(models.SesionDispositivo).filter(
                 models.SesionDispositivo.usuario_id == usuario.id
             ).update({"esta_activo": False})
 
-        # Sincronizar en AccesoMiniposApi
+        # Sincronizar en AccesoMiniposApi conservando el plan real elegido (BEGINNER, PRO, ULTRA)
         access_rec = db.query(models.AccesoMiniposApi).filter(
             models.AccesoMiniposApi.telefono == usuario.telefono
         ).first()
@@ -118,7 +117,7 @@ def update_subscription_status(
                 esta_bloqueado=(new_status != "aprobado"),
                 estado="activo" if new_status == "aprobado" else "bloqueado",
                 plan_activo=sub.codigo_plan if new_status == "aprobado" else "ninguno",
-                mensaje_bloqueo="" if new_status == "aprobado" else "Acceso restringido por lote de Números de Control no aprobado.",
+                mensaje_bloqueo="" if new_status == "aprobado" else "Acceso restringido por suscripción mensual no aprobada.",
                 fecha_expiracion=cycle_end if new_status == "aprobado" else None,
                 ultima_sincronizacion=now_caracas
             )
@@ -128,7 +127,7 @@ def update_subscription_status(
             access_rec.esta_bloqueado = (new_status != "aprobado")
             access_rec.estado = "activo" if new_status == "aprobado" else "bloqueado"
             access_rec.plan_activo = sub.codigo_plan if new_status == "aprobado" else "ninguno"
-            access_rec.mensaje_bloqueo = "" if new_status == "aprobado" else "Acceso restringido por lote de Números de Control no aprobado."
+            access_rec.mensaje_bloqueo = "" if new_status == "aprobado" else "Acceso restringido por suscripción mensual no aprobada."
             if new_status == "aprobado":
                 access_rec.fecha_expiracion = cycle_end
             access_rec.ultima_sincronizacion = now_caracas
@@ -139,14 +138,14 @@ def update_subscription_status(
     # Sincronizar estado en la API de la App (PATCH /api/provisioning/user-status)
     if usuario and usuario.rol == "cliente":
         if new_status == "aprobado":
-            ok_s, msg_s = sync_app_access(db, usuario, active=True, reason="Lote de Números de Control aprobado por administración")
+            ok_s, msg_s = sync_app_access(db, usuario, active=True, reason=f"Plan {sub.codigo_plan} aprobado por administración")
             if not ok_s:
                 sync_ok_flag = False
                 sync_msg_detail = sub.tenant_error_detail or msg_s
             elif sub.tenant_provisioning_status == "exitoso":
                 sync_msg_detail = msg_s
         elif new_status in ["rechazado", "pendiente"]:
-            ok_s, msg_s = sync_app_access(db, usuario, active=False, reason=f"Lote de Números de Control en estado '{new_status}' por administración")
+            ok_s, msg_s = sync_app_access(db, usuario, active=False, reason=f"Suscripción en estado '{new_status}' por administración")
             sync_ok_flag = ok_s
             sync_msg_detail = msg_s
 
@@ -221,8 +220,8 @@ def get_all_clients(
             models.AccesoMiniposApi.telefono == c.telefono
         ).first()
 
-        plan_code = latest_sub.codigo_plan if latest_sub else "NC_500"
-        plan_name = latest_sub.nombre_plan if latest_sub else "Lote 500 Números de Control ($0.25/fact)"
+        plan_code = latest_sub.codigo_plan if latest_sub else "BEGINNER"
+        plan_name = latest_sub.nombre_plan if latest_sub else "Plan Beginner (Hasta 5 artículos/factura)"
         sub_estado = latest_sub.estado if latest_sub else ("aprobado" if not c.esta_bloqueado else "suspendido")
         fecha_inicio = latest_sub.fecha_inicio if (latest_sub and latest_sub.fecha_inicio) else (c.creado_en or now_caracas)
         
@@ -239,14 +238,14 @@ def get_all_clients(
 
         # CORTE / SUSPENSIÓN AUTOMÁTICA DE SERVICIO SI EL CLIENTE YA SE PASÓ DE LA FECHA DE VENCIMIENTO
         if esta_vencido and sub_estado == "aprobado":
-            motivo_vencimiento = "Servicio de facturación suspendido automáticamente por ciclo finalizado o lote agotado. Adquiere un nuevo lote de Números de Control para continuar."
+            motivo_vencimiento = "Servicio suspendido automáticamente por ciclo mensual vencido. Renueva tu Plan Mensual (Beginner, Pro o Ultra) para continuar."
             if not c.esta_bloqueado:
                 c.esta_bloqueado = True
                 c.motivo_bloqueo = motivo_vencimiento
                 db.query(models.SesionDispositivo).filter(
                     models.SesionDispositivo.usuario_id == c.id
                 ).update({"esta_activo": False})
-                sync_app_access(db, c, active=False, reason="Ciclo de lote vencido o agotado")
+                sync_app_access(db, c, active=False, reason="Ciclo mensual vencido")
                 db_dirty = True
 
             if not access_rec:
@@ -279,17 +278,17 @@ def get_all_clients(
         if sub_estado == "pendiente":
             estado_servicio = "pendiente_aprobacion"
             badge_label = "Pendiente Aprobación"
-            mensaje_servicio = "Lote de Números de Control en espera de verificación de pago."
+            mensaje_servicio = f"{plan_name} en espera de verificación de pago."
             servicio_activo = False
         elif esta_vencido:
             estado_servicio = "vencido"
-            badge_label = "Lote Vencido / Agotado"
-            mensaje_servicio = c.motivo_bloqueo or "Sin Números de Control activos o servicio suspendido. Requiere recarga de lote."
+            badge_label = "Plan Mensual Vencido"
+            mensaje_servicio = c.motivo_bloqueo or "Suscripción mensual vencida. Requiere renovación."
             servicio_activo = False
         elif c.esta_bloqueado:
             estado_servicio = "suspendido"
             badge_label = "Servicio Suspendido"
-            mensaje_servicio = c.motivo_bloqueo or "Sin Números de Control activos o servicio suspendido. Requiere recarga de lote."
+            mensaje_servicio = c.motivo_bloqueo or "Suscripción mensual suspendida. Requiere renovación."
             servicio_activo = False
         elif prov_status != "exitoso":
             estado_servicio = "error_sync_app"
@@ -299,12 +298,12 @@ def get_all_clients(
         elif dias_restantes <= 5:
             estado_servicio = "por_vencer"
             badge_label = f"Por Vencer ({dias_restantes} días)"
-            mensaje_servicio = f"Lote próximo a revisión de corte. Restan {dias_restantes} días."
+            mensaje_servicio = f"Ciclo mensual próximo a corte. Restan {dias_restantes} días."
             servicio_activo = True
         else:
             estado_servicio = "activo"
             badge_label = "Activo en la App"
-            mensaje_servicio = "Lote de Números de Control activo y habilitado para facturar."
+            mensaje_servicio = f"{plan_name} activo en Web y App Móvil."
             servicio_activo = True
 
         result.append({
@@ -349,7 +348,7 @@ def suspend_client_service(
         raise HTTPException(status_code=404, detail="Cliente no encontrado.")
 
     usuario.esta_bloqueado = True
-    usuario.motivo_bloqueo = "Servicio de facturación suspendido por agotamiento de Números de Control o falta de pago. Adquiere un nuevo lote para continuar facturando."
+    usuario.motivo_bloqueo = "Servicio suspendido por vencimiento o falta de pago de suscripción mensual. Renueva tu plan (Beginner, Pro o Ultra) para continuar operando."
 
     # Sincronizar en AccesoMiniposApi
     access_rec = db.query(models.AccesoMiniposApi).filter(
@@ -362,7 +361,7 @@ def suspend_client_service(
             esta_bloqueado=True,
             estado="suspendido",
             plan_activo="ninguno",
-            mensaje_bloqueo="Servicio de facturación suspendido por agotamiento de Números de Control o falta de pago. Adquiere un nuevo lote para continuar facturando.",
+            mensaje_bloqueo="Servicio suspendido por falta de renovación de tu plan mensual. Renueva tu suscripción para continuar.",
             ultima_sincronizacion=get_realtime_caracas_now()
         )
         db.add(access_rec)
@@ -371,7 +370,7 @@ def suspend_client_service(
         access_rec.esta_bloqueado = True
         access_rec.estado = "suspendido"
         access_rec.plan_activo = "ninguno"
-        access_rec.mensaje_bloqueo = "Servicio de facturación suspendido por agotamiento de Números de Control o falta de pago. Adquiere un nuevo lote para continuar facturando."
+        access_rec.mensaje_bloqueo = "Servicio suspendido por falta de renovación de tu plan mensual. Renueva tu suscripción para continuar."
         access_rec.ultima_sincronizacion = get_realtime_caracas_now()
 
     # Cerrar sesiones activas en dispositivos para forzar petición de login
@@ -383,10 +382,10 @@ def suspend_client_service(
     db.refresh(usuario)
 
     # Notificar a la API de la App para desactivar el acceso
-    ok_sync, sync_msg = sync_app_access(db, usuario, active=False, reason="Lote de Números de Control agotado o suspendido por administración")
+    ok_sync, sync_msg = sync_app_access(db, usuario, active=False, reason="Suscripción mensual suspendida por administración")
 
     return {
-        "message": f"Servicio de facturación suspendido exitosamente para {usuario.nombre_completo}. {sync_msg}",
+        "message": f"Servicio suspendido exitosamente para {usuario.nombre_completo}. {sync_msg}",
         "cliente_id": usuario.id,
         "esta_bloqueado": True
     }
@@ -398,7 +397,7 @@ def reactivate_client_service(
     db: Session = Depends(get_db),
     admin_user: models.Usuario = Depends(security.require_admin)
 ):
-    """Habilita o recarga el lote de Números de Control del cliente, restaurando su acceso a la app ZNexica POS."""
+    """Habilita o renueva el plan mensual del cliente, restaurando su acceso a la app ZNexica POS."""
     usuario = db.query(models.Usuario).filter(models.Usuario.id == user_id, models.Usuario.rol == "cliente").first()
     if not usuario:
         raise HTTPException(status_code=404, detail="Cliente no encontrado.")
@@ -409,18 +408,18 @@ def reactivate_client_service(
     now_caracas = get_realtime_caracas_now()
     cycle_end = now_caracas + timedelta(days=30)
 
-    # Si tenía suscripción/lote, habilitar ciclo y mantener su código real de lote
+    # Si tenía suscripción, habilitar ciclo y mantener su código real de plan (BEGINNER, PRO, ULTRA)
     latest_sub = db.query(models.Suscripcion).filter(
         models.Suscripcion.usuario_id == usuario.id
     ).order_by(models.Suscripcion.id.desc()).first()
 
-    plan_code = "NC_500"
+    plan_code = "BEGINNER"
     if latest_sub:
         latest_sub.estado = "aprobado"
         latest_sub.fecha_inicio = now_caracas
         latest_sub.fecha_fin = cycle_end
-        plan_code = (latest_sub.codigo_plan or "NC_500").strip().upper()
-        remote_plan_code = plan_code if plan_code in ("FREE", "BASIC", "PRO") else "PRO"
+        plan_code = (latest_sub.codigo_plan or "BEGINNER").strip().upper()
+        remote_plan_code = "BASIC" if plan_code in ("BEGINNER", "BASIC", "FREE") else "PRO"
 
         # Garantizar que el cliente esté aprovisionado en la App si no lo estaba (usando AES-256-GCM en RAM)
         decrypted_pw = security.decrypt_provisioning_secret(usuario.prov_cipher)
@@ -486,10 +485,10 @@ def reactivate_client_service(
     db.refresh(usuario)
 
     # Notificar a la API de la App para activar el acceso
-    ok_sync, sync_msg = sync_app_access(db, usuario, active=True, reason="Lote de Números de Control habilitado por administración")
+    ok_sync, sync_msg = sync_app_access(db, usuario, active=True, reason=f"Plan {plan_code} habilitado por administración")
 
     return {
-        "message": f"Lote de Números de Control habilitado exitosamente para {usuario.nombre_completo}. Servicio de facturación activo. {sync_msg}",
+        "message": f"Plan {plan_code} habilitado exitosamente para {usuario.nombre_completo}. Servicio activo en Web y App Móvil. {sync_msg}",
         "cliente_id": usuario.id,
         "esta_bloqueado": False
     }
@@ -704,13 +703,13 @@ def generate_whatsapp_link(
         msg = (
             f"👋 Hola {usuario.nombre_completo}, ¡excelentes noticias!\n\n"
             f"Tu pago para el *{sub.nombre_plan}* en *ZNexica POS* ha sido verificado y aprobado con éxito. ✅\n\n"
-            f"🧾 Tu lote de *Números de Control para Facturación Electrónica y Reportes* ya está *ACTIVO* en tu plataforma ZNexica POS.\n"
-            f"¡Ya puedes ingresar y facturar al instante!"
+            f"🚀 Tu cuenta ya está *ACTIVA* para operar desde la *Página Web y la App Móvil (APK)* de ZNexica POS.\n"
+            f"¡Ya puedes ingresar con tu correo y contraseña!"
         )
     else:
         msg = (
             f"👋 Hola {usuario.nombre_completo}, te escribimos de *ZNexica POS* respecto a tu solicitud del *{sub.nombre_plan}* (Estado: {sub.estado.upper()}).\n\n"
-            f"Por favor contáctanos o envía tu comprobante válido para habilitar tu lote de Números de Control y facturación electrónica."
+            f"Por favor contáctanos o envía tu comprobante válido para activar tu suscripción en el sistema Web y App Móvil."
         )
 
     encoded_msg = urllib.parse.quote(msg)

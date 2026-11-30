@@ -12,6 +12,7 @@ class RegistroUsuario(BaseModel):
     email: Optional[str] = Field(None, max_length=150)
     telefono: str = Field(..., min_length=6, max_length=50)
     password: str = Field(..., min_length=8, max_length=64)
+    codigo_plan: Optional[str] = Field("BEGINNER", max_length=50)
 
     @field_validator("password")
     def validate_password_strength(cls, v: str):

@@ -157,10 +157,18 @@ def register(user_in: schemas.RegistroUsuario, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(usuario)
 
-    # Aprovisionar de inmediato en la API externa del producto (miniPOS) con el Plan Profesional ($20/mes)
+    # Determinar el plan exacto elegido por el cliente al registrarse (Beginner, Pro o Ultra)
     from datetime import timedelta
     from app.services.provisioning import provision_tenant_sync, ProvisioningConflictError
     from app.services.time_service import get_realtime_caracas_now
+    from app.routers.suscripciones import PLANS_INFO
+
+    requested_plan_key = (user_in.codigo_plan or "BEGINNER").strip().upper()
+    selected_plan_meta = PLANS_INFO.get(requested_plan_key, PLANS_INFO["BEGINNER"])
+    chosen_code = selected_plan_meta["code"]
+    chosen_name = selected_plan_meta["name"]
+    chosen_price = selected_plan_meta["price"]
+    remote_plan_code = selected_plan_meta.get("remote_plan", "PRO")
 
     now_caracas = get_realtime_caracas_now()
     cycle_end = now_caracas + timedelta(days=30)
@@ -177,7 +185,7 @@ def register(user_in: schemas.RegistroUsuario, db: Session = Depends(get_db)):
             admin_name=usuario.nombre_completo,
             admin_email=target_email,
             admin_password=raw_password,
-            plan_code="PRO"
+            plan_code=remote_plan_code
         )
         data_body = remote_resp.get("data", {})
         tenant_co_id = (data_body.get("company") or {}).get("id")
@@ -191,16 +199,16 @@ def register(user_in: schemas.RegistroUsuario, db: Session = Depends(get_db)):
         prov_status = "fallido_conexion"
         prov_error = str(exc)
 
-    # Registrar la solicitud inicial de Lote de Números de Control en estado PENDIENTE de pago
+    # Registrar la suscripción inicial con el plan exacto que el cliente seleccionó
     sub_inicial = models.Suscripcion(
         usuario_id=usuario.id,
-        codigo_plan="NC_500",
-        nombre_plan="Lote 500 Números de Control ($0.25/fact)",
-        monto_usd=125.0,
+        codigo_plan=chosen_code,
+        nombre_plan=chosen_name,
+        monto_usd=chosen_price,
         metodo_pago="Registro Web",
         referencia_ultimos4="REGISTRO",
         estado="pendiente",
-        tiene_web=False,
+        tiene_web=True,
         acepto_disclaimer_web=True,
         fecha_inicio=now_caracas,
         fecha_fin=cycle_end,
@@ -214,11 +222,11 @@ def register(user_in: schemas.RegistroUsuario, db: Session = Depends(get_db)):
     )
     db.add(sub_inicial)
 
-    # Detener al cliente en la puerta: el acceso permanece bloqueado hasta confirmar el lote de Números de Control
+    # El acceso permanece bloqueado hasta confirmar el pago del plan elegido
     usuario.esta_bloqueado = True
-    usuario.motivo_bloqueo = "Cuenta registrada. Adquiere y activa tu lote de Números de Control para ingresar y facturar en ZNexica POS."
+    usuario.motivo_bloqueo = f"Cuenta registrada en {chosen_name}. Completa y verifica tu pago mensual para ingresar a ZNexica POS."
 
-    # Sincronizar en AccesoMiniposApi
+    # Sincronizar en AccesoMiniposApi guardando el plan elegido
     access_record = db.query(models.AccesoMiniposApi).filter(
         func.lower(models.AccesoMiniposApi.telefono) == phone_clean
     ).first()
@@ -226,33 +234,33 @@ def register(user_in: schemas.RegistroUsuario, db: Session = Depends(get_db)):
         access_record = models.AccesoMiniposApi(
             telefono=phone_clean,
             acceso_concedido=False,
-            plan_activo="ninguno",
+            plan_activo=chosen_code,
             esta_bloqueado=True,
             estado="pendiente",
-            mensaje_bloqueo="Debes contar con un lote de Números de Control aprobado y activo para facturar en el sistema.",
+            mensaje_bloqueo=f"Debes contar con tu {chosen_name} aprobado y activo para ingresar al sistema.",
             fecha_expiracion=cycle_end,
             ultima_sincronizacion=now_caracas
         )
         db.add(access_record)
     else:
-        access_record.plan_activo = "ninguno"
+        access_record.plan_activo = chosen_code
         access_record.acceso_concedido = False
         access_record.esta_bloqueado = True
         access_record.estado = "pendiente"
-        access_record.mensaje_bloqueo = "Debes contar con un lote de Números de Control aprobado y activo para facturar en el sistema."
+        access_record.mensaje_bloqueo = f"Debes contar con tu {chosen_name} aprobado y activo para ingresar al sistema."
         access_record.fecha_expiracion = cycle_end
         access_record.ultima_sincronizacion = now_caracas
 
     db.commit()
 
-    # BLOQUEAR INMEDIATAMENTE EN LA APP MÓVIL (INACTIVE) SI LA CUENTA YA SE CREÓ EN EL SERVIDOR REMOTO
+    # BLOQUEAR INMEDIATAMENTE EN LA APP MÓVIL (INACTIVE) HASTA APROBAR EL PAGO DEL PLAN
     if prov_status == "exitoso":
         from app.services.provisioning import sync_app_access
         sync_app_access(
             db,
             usuario,
             active=False,
-            reason="Cuenta registrada sin lote de Números de Control activo."
+            reason=f"Cuenta registrada en {chosen_code} pendiente de pago."
         )
 
     token = security.create_access_token(data={"sub": usuario.telefono, "role": usuario.rol})

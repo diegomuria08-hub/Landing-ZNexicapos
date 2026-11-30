@@ -649,6 +649,7 @@ async function handleClientRegisterSubmit(event) {
   }
 
   try {
+    const chosenPlanCode = (pendingPlan && pendingPlan.code) ? pendingPlan.code : 'BEGINNER';
     const res = await fetch('/api/autenticacion/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -657,7 +658,8 @@ async function handleClientRegisterSubmit(event) {
         nombre_empresa: companyName,
         email: email,
         telefono: phone,
-        password: password
+        password: password,
+        codigo_plan: chosenPlanCode
       })
     });
 
@@ -1049,38 +1051,48 @@ function getAdminWhatsAppNumber() {
   return cleanPhone || '584243580005';
 }
 
-// Solicitar cotización de Plan Personalizado de alto volumen vía WhatsApp oficial
-function requestCustomPlanWhatsApp() {
+// Contactar por WhatsApp para Facturación Electrónica (Próximamente)
+function contactElectronicBillingWhatsApp() {
   const cleanSellerPhone = getAdminWhatsAppNumber();
   const waMsg = encodeURIComponent(
     `👋 ¡Hola equipo de ZNexica POS!\n\n` +
-    `Mi negocio maneja un volumen de facturación superior a los planes estándar (+2.500 Números de Control) y me gustaría solicitar una cotización para un *Plan Personalizado*.\n\n` +
-    `¿Podrían asesorarme con las tarifas preferenciales según mi lote mensual?`
+    `Me interesa recibir información y asesoría sobre el módulo de *Facturación Electrónica* para mi negocio.\n\n` +
+    `¿Podrían comentarme los detalles y disponibilidad?`
   );
-  window.open(`https://wa.me/${cleanSellerPhone}?text=${waMsg}`, '_blank', 'noopener,noreferrer');
+  const url = `https://wa.me/${cleanSellerPhone}?text=${waMsg}`;
+  const win = window.open(url, '_blank', 'noopener,noreferrer');
+  if (!win) window.location.href = url;
 }
 
-// Punto de entrada al seleccionar un lote de Números de Control en la página
+// Alias de compatibilidad
+function requestCustomPlanWhatsApp() {
+  contactElectronicBillingWhatsApp();
+}
+
+function formatUsdPrice(amount) {
+  const num = Number(amount || 0);
+  return Number.isInteger(num) ? `$${num}` : `$${num.toFixed(2)}`;
+}
+
+// Punto de entrada al seleccionar un plan mensual (Beginner, Pro o Ultra)
 function openCheckoutModal(planCode, planName, planPrice) {
-  const code = planCode || 'NC_500';
-  const name = planName || 'Lote 500 Números de Control ($0.25/fact)';
-  const price = Number(planPrice || 125);
+  const code = planCode || 'BEGINNER';
+  const name = planName || 'Plan Beginner (Hasta 5 artículos/factura)';
+  const price = Number(planPrice || 5);
   pendingPlan = { code, name, price };
 
   const session = getClientSession();
   if (!session) {
-    // Si no ha iniciado sesión ni registrado, abrir modal de autenticación
     openClientAuthModal();
   } else {
-    // Si ya inició sesión antes en este equipo, abrir directamente el checkout
     proceedToCheckout(code, name, price);
   }
 }
 
 function proceedToCheckout(planCode, planName, planPrice) {
-  const code = planCode || 'NC_500';
-  const name = planName || 'Lote 500 Números de Control ($0.25/fact)';
-  const price = Number(planPrice || 125);
+  const code = planCode || 'BEGINNER';
+  const name = planName || 'Plan Beginner (Hasta 5 artículos/factura)';
+  const price = Number(planPrice || 5);
   currentPlanInfo = { code, name, price };
   const session = getClientSession();
 
@@ -1094,7 +1106,7 @@ function proceedToCheckout(planCode, planName, planPrice) {
   const warnPhoneDisp = document.getElementById('warnPhoneDisplay');
 
   if (title) title.textContent = name;
-  if (priceDisplay) priceDisplay.textContent = `$${price}`;
+  if (priceDisplay) priceDisplay.textContent = `${formatUsdPrice(price)}/mes`;
   if (statusBadge) {
     statusBadge.textContent = 'Pendiente de Pago';
     statusBadge.classList.remove('status-active');
@@ -1155,7 +1167,7 @@ async function handlePaymentSubmit(event) {
     return;
   }
 
-  const planCode = document.getElementById('selectedPlanCode')?.value || currentPlanInfo.code || 'NC_500';
+  const planCode = document.getElementById('selectedPlanCode')?.value || currentPlanInfo.code || 'BEGINNER';
 
   const select = document.getElementById('paymentMethodSelect');
   const methodId = parseInt(select ? select.value : 0);
@@ -1243,20 +1255,20 @@ async function handlePaymentSubmit(event) {
 
     const cleanSellerPhone = getAdminWhatsAppNumber();
 
-    const lotName = data.nombre_plan || currentPlanInfo.name || 'Lote 500 Números de Control ($0.25/fact)';
-    const lotAmount = Number(data.monto_usd || currentPlanInfo.price || 125).toFixed(2);
+    const planTitle = data.nombre_plan || currentPlanInfo.name || 'Plan Beginner (Hasta 5 artículos/factura)';
+    const planAmount = Number(data.monto_usd || currentPlanInfo.price || 5).toFixed(2);
 
     const waMsg = encodeURIComponent(
-      `🔔 *NUEVO PAGO REGISTRADO — ZNexica POS*\n\n` +
-      `¡Hola equipo administrativo! Acabo de realizar el pago de mi lote de Números de Control y ya subí mi comprobante a la plataforma.\n\n` +
+      `🔔 *NUEVO PAGO DE SUSCRIPCIÓN — ZNexica POS*\n\n` +
+      `¡Hola equipo administrativo! Acabo de registrar el pago de mi suscripción mensual (Web + App Móvil APK) y ya subí mi comprobante a la plataforma.\n\n` +
       `👤 *Cliente:* ${fullName}\n` +
       `🏢 *Empresa:* ${companyName || 'Mi Negocio'}\n` +
       `📱 *Teléfono / Usuario:* ${phone}\n` +
-      `🧾 *Lote:* ${lotName}\n` +
-      `💰 *Monto:* $${lotAmount} USD\n` +
+      `🚀 *Plan Elegido:* ${planTitle}\n` +
+      `💰 *Monto Mensual:* $${planAmount} USD\n` +
       `💳 *Método:* ${paymentMethodText}\n` +
       `🔢 *Referencia:* ${referenceLast4}\n\n` +
-      `⏳ *Por favor revisen el comprobante en el Panel Administrativo para verificar y aprobar mi acceso a la App.*`
+      `⏳ *Por favor revisen el comprobante en el Panel Administrativo para verificar y activar mi acceso a la App.*`
     );
     const waUrl = `https://wa.me/${cleanSellerPhone}?text=${waMsg}`;
 
@@ -1269,7 +1281,7 @@ async function handlePaymentSubmit(event) {
       payForm.style.display = 'none';
       waLinkBtn.href = waUrl;
       if (successMsgEl) {
-        successMsgEl.innerHTML = `Tu comprobante para <strong>${lotName} ($${lotAmount} USD)</strong> ya está registrado.<br>Pulsa el botón verde para avisar por WhatsApp al administrador y que verifique tu pago.`;
+        successMsgEl.innerHTML = `Tu comprobante para el <strong>${planTitle} ($${planAmount} USD/mes)</strong> ya está registrado.<br>Pulsa el botón verde para avisar por WhatsApp al administrador y que active tu cuenta.`;
       }
       successBox.style.display = 'block';
     } else {

@@ -705,10 +705,16 @@ function formatPaymentDetails(raw) {
 
 function formatControlNumbersBadge(code) {
   const cleanCode = (code || '').toUpperCase().trim();
-  if (cleanCode === 'NC_500') return '🧾 500 N° Control ($0.25/fact)';
-  if (cleanCode === 'NC_1000') return '🧾 1.000 N° Control ($0.21/fact)';
-  if (cleanCode === 'NC_2500') return '🧾 2.500 N° Control ($0.18/fact)';
-  return `🧾 Lote ${escapeHtml(cleanCode || 'NC_500')}`;
+  if (cleanCode === 'BEGINNER' || cleanCode === 'BASIC' || cleanCode === 'FREE' || cleanCode === 'NC_500') {
+    return '<span style="color:#475569; font-weight:800;">🥈 Rango Plata • 5 art/factura ($5/mes)</span>';
+  }
+  if (cleanCode === 'PRO' || cleanCode === 'NC_1000') {
+    return '<span style="color:#b45309; font-weight:800;">🥇 Rango Oro • 10 art/factura ($7.50/mes)</span>';
+  }
+  if (cleanCode === 'ULTRA' || cleanCode === 'NC_2500') {
+    return '<span style="color:#0284c7; font-weight:800;">⚡ Rango Ultra • Sin Límites ($10/mes)</span>';
+  }
+  return `🚀 Plan ${escapeHtml(cleanCode || 'BEGINNER')}`;
 }
 
 function renderSubscriptionsTable(subs) {
@@ -1614,8 +1620,8 @@ function sendClientWhatsAppReminder(phone, clientName, planName, expiryDate) {
 
   const text = encodeURIComponent(
     `👋 Hola ${clientName}, te escribimos del equipo de *ZNexica POS*.\n\n` +
-    `Te recordamos revisar la disponibilidad y vigencia de tu *${planName}* (corte estimado: *${expiryDate}*).\n\n` +
-    `🧾 Para continuar emitiendo facturas electrónicas y generando reportes sin interrupciones en tu plataforma ZNexica POS, recarga a tiempo tu nuevo lote de Números de Control.\n\n` +
+    `Te recordamos revisar la vigencia de tu suscripción *${planName}* (corte estimado: *${expiryDate}*).\n\n` +
+    `🚀 Para continuar operando en la *Página Web y App Móvil (APK)* de ZNexica POS sin interrupciones, renueva a tiempo tu mensualidad.\n\n` +
     `¡Cualquier duda estamos a tu disposición!`
   );
 

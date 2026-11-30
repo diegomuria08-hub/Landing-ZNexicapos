@@ -22,51 +22,72 @@ router = APIRouter(prefix="/api/suscripciones", tags=["Suscripciones y Pagos"])
 UPLOAD_DIR = "static/uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-# Catálogo Oficial ZNexica POS — Paquetes de Números de Control (Economía de Escala / Pago por Uso)
-# Solo pagas por lo que consumes (1 factura = 1 N° de Control). A mayor volumen de lote, menor costo unitario.
+# Catálogo Oficial ZNexica POS — Planes de Suscripción Mensual (Web + APK App Móvil)
 PLANS_INFO = {
-    "NC_500": {
-        "name": "Lote 500 Números de Control ($0.25/fact)",
-        "price": 125.0,
-        "has_web": False,
-        "code": "NC_500",
-        "control_numbers": 500,
-    },
-    "NC_1000": {
-        "name": "Lote 1.000 Números de Control ($0.21/fact)",
-        "price": 210.0,
+    "BEGINNER": {
+        "name": "Plan Beginner (Hasta 5 artículos/factura)",
+        "price": 5.0,
         "has_web": True,
-        "code": "NC_1000",
-        "control_numbers": 1000,
+        "code": "BEGINNER",
+        "remote_plan": "BASIC",
+        "max_items": 5,
     },
-    "NC_2500": {
-        "name": "Lote 2.500 Números de Control ($0.18/fact)",
-        "price": 450.0,
-        "has_web": True,
-        "code": "NC_2500",
-        "control_numbers": 2500,
-    },
-    # Mapeo de compatibilidad hacia atrás
     "PRO": {
-        "name": "Lote 500 Números de Control ($0.25/fact)",
-        "price": 125.0,
-        "has_web": False,
-        "code": "NC_500",
-        "control_numbers": 500,
+        "name": "Plan Pro (Hasta 10 artículos/factura)",
+        "price": 7.5,
+        "has_web": True,
+        "code": "PRO",
+        "remote_plan": "PRO",
+        "max_items": 10,
     },
+    "ULTRA": {
+        "name": "Plan Ultra (Artículos y Funciones Sin Límites)",
+        "price": 10.0,
+        "has_web": True,
+        "code": "ULTRA",
+        "remote_plan": "PRO",
+        "max_items": None,
+    },
+    # Compatibilidad con códigos previos
     "BASIC": {
-        "name": "Lote 500 Números de Control ($0.25/fact)",
-        "price": 125.0,
-        "has_web": False,
-        "code": "NC_500",
-        "control_numbers": 500,
+        "name": "Plan Beginner (Hasta 5 artículos/factura)",
+        "price": 5.0,
+        "has_web": True,
+        "code": "BEGINNER",
+        "remote_plan": "BASIC",
+        "max_items": 5,
     },
     "FREE": {
-        "name": "Lote 500 Números de Control ($0.25/fact)",
-        "price": 125.0,
-        "has_web": False,
-        "code": "NC_500",
-        "control_numbers": 500,
+        "name": "Plan Beginner (Hasta 5 artículos/factura)",
+        "price": 5.0,
+        "has_web": True,
+        "code": "BEGINNER",
+        "remote_plan": "BASIC",
+        "max_items": 5,
+    },
+    "NC_500": {
+        "name": "Plan Beginner (Hasta 5 artículos/factura)",
+        "price": 5.0,
+        "has_web": True,
+        "code": "BEGINNER",
+        "remote_plan": "BASIC",
+        "max_items": 5,
+    },
+    "NC_1000": {
+        "name": "Plan Pro (Hasta 10 artículos/factura)",
+        "price": 7.5,
+        "has_web": True,
+        "code": "PRO",
+        "remote_plan": "PRO",
+        "max_items": 10,
+    },
+    "NC_2500": {
+        "name": "Plan Ultra (Artículos y Funciones Sin Límites)",
+        "price": 10.0,
+        "has_web": True,
+        "code": "ULTRA",
+        "remote_plan": "PRO",
+        "max_items": None,
     },
 }
 
@@ -86,12 +107,13 @@ async def submit_payment(
     current_user: Optional[models.Usuario] = Depends(security.get_current_user)
 ):
     """Registrar pago o activación de suscripción de un cliente y aprovisionar en la API externa."""
-    plan_key = plan_code.strip()
+    plan_key = plan_code.strip().upper()
     if plan_key not in PLANS_INFO:
         raise HTTPException(status_code=400, detail="Plan no válido seleccionado.")
 
     plan_meta = PLANS_INFO[plan_key]
     official_code = plan_meta["code"]
+    remote_plan_code = plan_meta.get("remote_plan", "PRO")
 
     # Validar correo
     clean_email = email.strip().lower() if (email and email.strip()) else None
@@ -168,34 +190,56 @@ async def submit_payment(
             shutil.copyfileobj(proof_file.file, buffer)
         saved_file_path = f"/static/uploads/{unique_filename}"
 
-    # Todo lote de Números de Control requiere verificación de pago y aprobación antes de habilitar facturación
+    # Todo plan mensual requiere verificación de pago y aprobación antes de habilitar acceso
     initial_status = "pendiente"
 
     realtime_now = get_realtime_caracas_now()
     cycle_end = realtime_now + timedelta(days=30)
 
-    suscripcion = models.Suscripcion(
-        usuario_id=current_user.id,
-        codigo_plan=official_code,
-        nombre_plan=plan_meta["name"],
-        monto_usd=plan_meta["price"],
-        metodo_pago=payment_method,
-        referencia_ultimos4=reference_last4.strip() or "PAGO-WEB",
-        ruta_comprobante=saved_file_path,
-        estado=initial_status,
-        tiene_web=plan_meta["has_web"],
-        acepto_disclaimer_web=True,
-        fecha_inicio=realtime_now,
-        fecha_fin=cycle_end,
-        creado_en=realtime_now
-    )
-    db.add(suscripcion)
+    # Si el usuario acaba de registrarse y tiene una solicitud preliminar "REGISTRO" pendiente,
+    # la actualizamos con el plan exacto que escogió y su comprobante real para no duplicar filas.
+    suscripcion = db.query(models.Suscripcion).filter(
+        models.Suscripcion.usuario_id == current_user.id,
+        models.Suscripcion.estado == "pendiente",
+        models.Suscripcion.referencia_ultimos4 == "REGISTRO"
+    ).order_by(models.Suscripcion.id.desc()).first()
+
+    if suscripcion:
+        suscripcion.codigo_plan = official_code
+        suscripcion.nombre_plan = plan_meta["name"]
+        suscripcion.monto_usd = plan_meta["price"]
+        suscripcion.metodo_pago = payment_method
+        suscripcion.referencia_ultimos4 = reference_last4.strip() or "PAGO-WEB"
+        if saved_file_path:
+            suscripcion.ruta_comprobante = saved_file_path
+        suscripcion.estado = initial_status
+        suscripcion.tiene_web = plan_meta["has_web"]
+        suscripcion.fecha_inicio = realtime_now
+        suscripcion.fecha_fin = cycle_end
+        suscripcion.creado_en = realtime_now
+    else:
+        suscripcion = models.Suscripcion(
+            usuario_id=current_user.id,
+            codigo_plan=official_code,
+            nombre_plan=plan_meta["name"],
+            monto_usd=plan_meta["price"],
+            metodo_pago=payment_method,
+            referencia_ultimos4=reference_last4.strip() or "PAGO-WEB",
+            ruta_comprobante=saved_file_path,
+            estado=initial_status,
+            tiene_web=plan_meta["has_web"],
+            acepto_disclaimer_web=True,
+            fecha_inicio=realtime_now,
+            fecha_fin=cycle_end,
+            creado_en=realtime_now
+        )
+        db.add(suscripcion)
+
     db.commit()
     db.refresh(suscripcion)
 
     # Aprovisionar las credenciales originales del cliente en la API externa del producto (miniPOS)
-    # Se envían las credenciales tal cual las creó el usuario (sin encriptar/hashear aquí) para que el producto las encripte allá.
-    # Hacia Vercel siempre enviamos plan_code="PRO" (único esquema válido remoto) mientras nuestra BD conserva el lote real (NC_500/NC_1000/NC_2500).
+    # enviando el plan equivalente remoto (BASIC para Beginner, PRO para Pro/Ultra) mientras la BD local guarda BEGINNER/PRO/ULTRA.
     empresa = current_user.nombre_empresa or company_name or f"Negocio de {current_user.nombre_completo}"
     try:
         remote_resp = provision_tenant_sync(
@@ -203,7 +247,7 @@ async def submit_payment(
             admin_name=current_user.nombre_completo,
             admin_email=current_user.email or clean_email,
             admin_password=raw_password,
-            plan_code="PRO"
+            plan_code=remote_plan_code
         )
         data_body = remote_resp.get("data", {})
         suscripcion.tenant_company_id = data_body.get("company", {}).get("id")
@@ -213,7 +257,6 @@ async def submit_payment(
         suscripcion.tenant_error_detail = None
         suscripcion.tenant_provisioned_at = realtime_now
     except ProvisioningConflictError as ce:
-        # Si el cliente ya existe en la BD del producto (ej. recarga de lote con su misma cuenta)
         suscripcion.tenant_provisioning_status = "exitoso"
         suscripcion.tenant_error_detail = f"Cuenta ya registrada en el producto: {ce.message}"
         suscripcion.tenant_provisioned_at = realtime_now
@@ -226,7 +269,7 @@ async def submit_payment(
         suscripcion.tenant_provisioning_status = "fallido_conexion"
         suscripcion.tenant_error_detail = str(e)
 
-    # Sincronizar control de acceso miniPOS para la app móvil
+    # Sincronizar control de acceso miniPOS guardando el plan elegido por el usuario
     access_record = db.query(models.AccesoMiniposApi).filter(
         func.lower(models.AccesoMiniposApi.telefono) == current_user.telefono.lower()
     ).first()
@@ -235,17 +278,17 @@ async def submit_payment(
         access_record = models.AccesoMiniposApi(
             telefono=current_user.telefono,
             acceso_concedido=(initial_status == "aprobado"),
-            plan_activo=official_code if initial_status == "aprobado" else "ninguno",
+            plan_activo=official_code,
             esta_bloqueado=(initial_status != "aprobado"),
             estado="activo" if initial_status == "aprobado" else "pendiente",
-            mensaje_bloqueo="" if initial_status == "aprobado" else "Tu lote de Números de Control está pendiente de confirmación de pago por el administrador.",
+            mensaje_bloqueo="" if initial_status == "aprobado" else f"Tu pago para el {plan_meta['name']} está pendiente de verificación por el administrador.",
             fecha_expiracion=cycle_end,
             ultima_sincronizacion=realtime_now
         )
         db.add(access_record)
     else:
+        access_record.plan_activo = official_code
         if initial_status == "aprobado":
-            access_record.plan_activo = official_code
             access_record.acceso_concedido = True
             access_record.esta_bloqueado = False
             access_record.estado = "activo"
@@ -255,11 +298,10 @@ async def submit_payment(
             current_user.esta_bloqueado = False
             current_user.motivo_bloqueo = ""
         else:
-            # Si el usuario ya tenía acceso concedido activo y vigente, lo mantenemos hasta aprobar el nuevo lote.
             if not access_record.acceso_concedido:
                 access_record.esta_bloqueado = True
                 access_record.estado = "pendiente"
-                access_record.mensaje_bloqueo = "Tu lote de Números de Control está pendiente de confirmación de pago por el administrador."
+                access_record.mensaje_bloqueo = f"Tu pago para el {plan_meta['name']} está pendiente de verificación por el administrador."
                 access_record.ultima_sincronizacion = realtime_now
 
     db.commit()
@@ -268,7 +310,7 @@ async def submit_payment(
     # BLOQUEAR ACCESO EN LA APP (INACTIVE) HASTA QUE EL ADMINISTRADOR APRUEBE EL PAGO
     if initial_status != "aprobado":
         current_user.esta_bloqueado = True
-        current_user.motivo_bloqueo = "Lote de Números de Control pendiente de verificación y aprobación por el administrador."
+        current_user.motivo_bloqueo = f"Suscripción al {plan_meta['name']} pendiente de verificación y aprobación por el administrador."
         db.commit()
         if suscripcion.tenant_provisioning_status == "exitoso":
             from app.services.provisioning import sync_app_access
@@ -276,7 +318,7 @@ async def submit_payment(
                 db,
                 current_user,
                 active=False,
-                reason="Lote de Números de Control pendiente de aprobación."
+                reason=f"Suscripción {official_code} pendiente de aprobación."
             )
 
     return suscripcion

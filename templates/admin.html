@@ -6,7 +6,7 @@
   <title>Panel de Administración — ZNexica POS</title>
   <meta name="description" content="Panel de administración y gestión de suscripciones y pagos de ZNexica POS.">
   <link rel="icon" type="image/png" href="/static/images/logo_icon.png">
-  <link rel="stylesheet" href="/static/css/styles.css?v=9.0">
+  <link rel="stylesheet" href="/static/css/styles.css?v=10.0">
   <style>
     /* Estilos específicos para armonizar el dashboard en light-mode */
     .admin-header-bar {
@@ -386,10 +386,10 @@
                 </select>
 
                 <select id="subPlanFilter" class="parclgo-select" onchange="filterSubscriptions()">
-                  <option value="all">Todos los Lotes (N° Control)</option>
-                  <option value="NC_500">Lote 500 N° Control ($125)</option>
-                  <option value="NC_1000">Lote 1.000 N° Control ($210)</option>
-                  <option value="NC_2500">Lote 2.500 N° Control ($450)</option>
+                  <option value="all">Todos los Planes Mensuales</option>
+                  <option value="BEGINNER">🥈 Plan Beginner ($5.00/mes)</option>
+                  <option value="PRO">🥇 Plan Pro ($7.50/mes)</option>
+                  <option value="ULTRA">⚡ Plan Ultra ($10.00/mes)</option>
                 </select>
               </div>
 
@@ -411,7 +411,7 @@
                     <th style="width: 44px; text-align: center;"><input type="checkbox" class="saas-checkbox" id="selectAllSubs" onchange="toggleSelectAllSubs(this.checked)" title="Seleccionar todos los registros"></th>
                     <th>Cliente</th>
                     <th>Contacto</th>
-                    <th>Lote N° Control</th>
+                    <th>Plan Suscrito</th>
                     <th>Monto</th>
                     <th>Método & Referencia</th>
                     <th>Comprobante</th>
@@ -500,10 +500,10 @@
             <div class="parclgo-toolbar" style="padding: 1.25rem 1.25rem 0.75rem;">
               <div>
                 <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 0.5rem;">
-                  👥 Directorio de Clientes & Control de Números de Facturación
+                  👥 Directorio de Clientes & Suscripciones Mensuales
                 </h3>
                 <p style="margin: 0.2rem 0 0; font-size: 0.78rem; color: #64748b;">
-                  Control de lotes de Números de Control y facturación electrónica. Gestione la suspensión o reactivación de acceso a la app ZNexica POS cuando un comercio agote sus números de control o tenga pagos pendientes.
+                  Control de planes mensuales activos (Beginner, Pro y Ultra). Gestiona la suspensión o reactivación de acceso a la Página Web y App Móvil (APK) de ZNexica POS.
                 </p>
               </div>
 
@@ -534,7 +534,7 @@
                   <tr>
                     <th>Cliente & Empresa</th>
                     <th>Teléfono (Login App)</th>
-                    <th>Lote N° Control</th>
+                    <th>Plan Mensual</th>
                     <th>Vigencia & Corte</th>
                     <th>Estado en la App</th>
                     <th style="text-align: right;">Acciones de Servicio</th>
@@ -779,7 +779,7 @@
     </div>
   </div>
 
-  <script src="/static/js/admin.js?v=9.0"></script>
+  <script src="/static/js/admin.js?v=10.0"></script>
   <script>
     // Sobrescribir togglePmTypeFields directamente en el HTML para evitar caché agresivo
     window.togglePmTypeFields = function() {

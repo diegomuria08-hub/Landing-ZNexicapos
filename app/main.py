@@ -59,13 +59,13 @@ def enforce_expired_services_in_db():
                 fecha_fin = fecha_inicio + timedelta(days=30)
                 latest_sub = models.Suscripcion(
                     usuario_id=c.id,
-                    codigo_plan="NC_500",
-                    nombre_plan="Lote 500 Números de Control ($0.25/fact)",
-                    monto_usd=125.0,
+                    codigo_plan="BEGINNER",
+                    nombre_plan="Plan Beginner (Hasta 5 artículos/factura)",
+                    monto_usd=5.0,
                     metodo_pago="Registro Web",
                     referencia_ultimos4="REGISTRO",
                     estado="pendiente" if c.esta_bloqueado else "aprobado",
-                    tiene_web=False,
+                    tiene_web=True,
                     acepto_disclaimer_web=True,
                     fecha_inicio=fecha_inicio,
                     fecha_fin=fecha_fin,
@@ -84,7 +84,7 @@ def enforce_expired_services_in_db():
                 try:
                     from app.services.provisioning import provision_tenant_sync, ProvisioningConflictError, sync_app_access
                     sub_code = (latest_sub.codigo_plan or "PRO").strip().upper()
-                    remote_plan_code = sub_code if sub_code in ("FREE", "BASIC", "PRO") else "PRO"
+                    remote_plan_code = "BASIC" if sub_code in ("BEGINNER", "BASIC", "FREE") else "PRO"
                     remote_resp = provision_tenant_sync(
                         company_name=c.nombre_empresa or f"Negocio de {c.nombre_completo}",
                         admin_name=c.nombre_completo,
@@ -124,8 +124,8 @@ def enforce_expired_services_in_db():
 
             if esta_vencido:
                 msg_corte = (
-                    "Tu lote de Números de Control ha vencido o se agotó. "
-                    "Por favor adquiere un nuevo lote para continuar operando en ZNexica POS."
+                    "Tu suscripción mensual de ZNexica POS ha vencido. "
+                    "Por favor renueva tu plan (Beginner, Pro o Ultra) para continuar operando."
                 )
                 if not c.esta_bloqueado:
                     c.esta_bloqueado = True
