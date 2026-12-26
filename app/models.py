@@ -120,3 +120,13 @@ class ClienteBajaAudit(Base):
     eliminado_por_admin = Column(String(100), default="Admin")
     fecha_eliminacion = Column(DateTime, default=datetime.utcnow)
 
+
+class FinanzasGlobales(Base):
+    """Acumulado financiero histórico persistente aunque se purgue el historial de comprobantes."""
+    __tablename__ = "finanzas_globales"
+
+    id = Column(Integer, primary_key=True, index=True)
+    recaudacion_archivada_usd = Column(Float, default=0.0)
+    transacciones_archivadas = Column(Integer, default=0)
+    actualizado_en = Column(DateTime, default=datetime.utcnow)
+

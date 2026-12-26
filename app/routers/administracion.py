@@ -551,17 +551,57 @@ def delete_client_permanently(
 # PURGA Y LIMPIEZA DE SUSCRIPCIONES
 # ────────────────────────────────────────────────────
 
+def _archive_approved_revenue(db: Session, subs_list):
+    """Consolida la recaudación aprobada en FinanzasGlobales antes de limpiar el historial."""
+    total_to_add = 0.0
+    count_to_add = 0
+    for s in subs_list:
+        if s.estado == "aprobado" and (s.codigo_plan or "").upper() != "FREE" and float(s.monto_usd or 0) > 0:
+            total_to_add += float(s.monto_usd or 0)
+            count_to_add += 1
+    if total_to_add <= 0 and count_to_add <= 0:
+        return
+    fin = db.query(models.FinanzasGlobales).first()
+    if not fin:
+        fin = models.FinanzasGlobales(
+            recaudacion_archivada_usd=total_to_add,
+            transacciones_archivadas=count_to_add,
+            actualizado_en=get_realtime_caracas_now()
+        )
+        db.add(fin)
+    else:
+        fin.recaudacion_archivada_usd = float(fin.recaudacion_archivada_usd or 0.0) + total_to_add
+        fin.transacciones_archivadas = int(fin.transacciones_archivadas or 0) + count_to_add
+        fin.actualizado_en = get_realtime_caracas_now()
+
+
+@router.get("/finanzas-resumen")
+def get_finanzas_resumen(
+    db: Session = Depends(get_db),
+    admin_user: models.Usuario = Depends(security.require_admin)
+):
+    """Retorna la recaudación histórica archivada para mantener el KPI de ganancias intacto al vaciar historial."""
+    fin = db.query(models.FinanzasGlobales).first()
+    return {
+        "recaudacion_archivada_usd": float(fin.recaudacion_archivada_usd or 0.0) if fin else 0.0,
+        "transacciones_archivadas": int(fin.transacciones_archivadas or 0) if fin else 0,
+    }
+
+
 @router.delete("/suscripciones/purgar-todo")
 @router.post("/suscripciones/purgar-todo")
 def purge_all_subscriptions(
     db: Session = Depends(get_db),
     admin_user: models.Usuario = Depends(security.require_admin)
 ):
-    """Purgar TODOS los registros de pago/suscripción del historial SIN apagar el servicio ni borrar folios de clientes activos."""
+    """Purgar TODOS los registros de pago/suscripción del historial SIN apagar el servicio ni borrar ganancias ni folios."""
     all_subs = db.query(models.Suscripcion).all()
     deleted_count = len(all_subs)
 
-    # Respaldar folios acumulados y estado activo en AccesoMiniposApi antes de vaciar la vista del historial
+    # 1. Consolidar recaudación histórica aprobada en FinanzasGlobales
+    _archive_approved_revenue(db, all_subs)
+
+    # 2. Respaldar folios acumulados y estado activo en AccesoMiniposApi antes de vaciar la vista del historial
     clientes = db.query(models.Usuario).filter(models.Usuario.rol == "cliente").all()
     now_caracas = get_realtime_caracas_now()
     for c in clientes:
@@ -625,6 +665,8 @@ def cleanup_old_subscriptions(
     ).all()
     deleted_count = len(old_subs)
 
+    _archive_approved_revenue(db, old_subs)
+
     for s in old_subs:
         if s.ruta_comprobante:
             file_path = s.ruta_comprobante.lstrip("/")
@@ -664,8 +706,8 @@ def delete_subscription(
             except Exception:
                 pass
 
-    # Antes de borrar el registro del historial, si ya estaba aprobado conservamos sus folios en AccesoMiniposApi
-    # y NUNCA apagamos el servicio por limpiar el historial.
+    # Antes de borrar el registro del historial, consolidar ganancia aprobada + conservar folios en AccesoMiniposApi
+    _archive_approved_revenue(db, [sub])
     usuario = db.query(models.Usuario).filter(models.Usuario.id == target_user_id, models.Usuario.rol == "cliente").first()
     if usuario and sub.estado == "aprobado":
         access_rec = db.query(models.AccesoMiniposApi).filter(

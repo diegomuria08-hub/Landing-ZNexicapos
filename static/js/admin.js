@@ -549,6 +549,9 @@ let adminSubscriptions = [];
 let subCurrentPage = 1;
 const SUB_PAGE_SIZE = 10;
 
+let adminArchivedRevenueUsd = 0;
+let adminArchivedApprovedCount = 0;
+
 async function loadSubscriptions() {
   const tbody = document.getElementById('subscriptionsTableBody');
   if (!tbody) return;
@@ -556,11 +559,19 @@ async function loadSubscriptions() {
   tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; padding: 2rem; color: #64748b;">Cargando registro de transacciones...</td></tr>';
 
   try {
-    const res = await adminApiFetch('/api/admin/suscripciones');
+    const [res, finRes] = await Promise.all([
+      adminApiFetch('/api/admin/suscripciones'),
+      adminApiFetch('/api/admin/finanzas-resumen').catch(() => ({ ok: false }))
+    ]);
     if (res.authExpired) return;
     if (!res.ok) {
       tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color: #dc2626; padding: 1.5rem;">${escapeHtml(res.errorMsg)}</td></tr>`;
       return;
+    }
+
+    if (finRes && finRes.ok && finRes.data) {
+      adminArchivedRevenueUsd = Number(finRes.data.recaudacion_archivada_usd || 0);
+      adminArchivedApprovedCount = Number(finRes.data.transacciones_archivadas || 0);
     }
 
     adminSubscriptions = Array.isArray(res.data) ? res.data : [];
@@ -949,11 +960,11 @@ function updateDashboardKPIs() {
   const totalSubs = paidSubs.length;
   const approvedSubs = paidSubs.filter(s => s.estado === 'aprobado');
   const pendingSubs = paidSubs.filter(s => s.estado === 'pendiente');
-  const totalAmount = approvedSubs.reduce((acc, curr) => acc + Number(curr.monto_usd || 0), 0);
+  const totalAmount = adminArchivedRevenueUsd + approvedSubs.reduce((acc, curr) => acc + Number(curr.monto_usd || 0), 0);
   const activeMethods = adminPaymentMethods.filter(m => m.esta_activo).length;
 
-  if (totalSubsEl) totalSubsEl.textContent = totalSubs;
-  if (approvedSubsEl) approvedSubsEl.textContent = approvedSubs.length;
+  if (totalSubsEl) totalSubsEl.textContent = totalSubs + adminArchivedApprovedCount;
+  if (approvedSubsEl) approvedSubsEl.textContent = approvedSubs.length + adminArchivedApprovedCount;
   if (pendingSubsEl) pendingSubsEl.textContent = pendingSubs.length;
   if (totalAmountEl) totalAmountEl.textContent = `$${totalAmount.toFixed(0)}`;
   if (activeMethodsEl) activeMethodsEl.textContent = activeMethods;
