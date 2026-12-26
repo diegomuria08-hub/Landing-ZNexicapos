@@ -80,38 +80,6 @@ async function handleAdminLogin(event) {
       return;
     }
 
-    // 2FA Requerido para Administradores
-    if (data.requires_2fa) {
-      document.getElementById('adminLoginForm').style.display = 'none';
-      const f2aView = document.getElementById('admin2FAView');
-      if (f2aView) f2aView.style.display = 'block';
-      const tempTokenInput = document.getElementById('tempToken2FA');
-      if (tempTokenInput) tempTokenInput.value = data.temp_token;
-
-      const descBox = document.getElementById('admin2FADesc');
-      if (descBox && data.admin_phone_masked) {
-        descBox.innerHTML = `Código de seguridad enviado al WhatsApp del Administrador (<strong>${data.admin_phone_masked}</strong>). Expira en 5 minutos.`;
-      }
-
-      const waBtn = document.getElementById('btnOpenWhatsApp2FA');
-      if (waBtn && data.whatsapp_url) {
-        waBtn.href = data.whatsapp_url;
-        waBtn.style.display = 'inline-flex';
-        try {
-          window.open(data.whatsapp_url, '_blank');
-        } catch (e) {
-          console.log('Popup bloqueado, usar el botón directo de WhatsApp.');
-        }
-      }
-
-      const codeInput = document.getElementById('input2FACode');
-      if (codeInput) {
-        codeInput.value = '';
-        codeInput.focus();
-      }
-      return;
-    }
-
     if (!data.user || data.user.rol !== 'admin') {
       const msg = 'Acceso no autorizado para este panel.';
       if (errorBox) {
@@ -132,74 +100,6 @@ async function handleAdminLogin(event) {
       alert('Error de conexión.');
     }
   }
-}
-
-async function handleVerify2FA(event) {
-  event.preventDefault();
-  const tempToken = document.getElementById('tempToken2FA').value;
-  const code = document.getElementById('input2FACode').value.trim();
-  const errorBox = document.getElementById('adminLoginError');
-  const btn = document.getElementById('btnVerify2FA');
-  if (errorBox) errorBox.style.display = 'none';
-
-  if (!code || code.length !== 6) {
-    if (errorBox) {
-      errorBox.textContent = 'Por favor ingresa un código válido de 6 dígitos.';
-      errorBox.style.display = 'block';
-    }
-    return;
-  }
-
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = 'Validando código...';
-  }
-
-  try {
-    const res = await fetch('/api/autenticacion/verify-2fa', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ temp_token: tempToken, code: code })
-    });
-
-    const data = await res.json();
-    if (!res.ok) {
-      const msg = data.detail || 'Código de seguridad incorrecto o expirado.';
-      if (errorBox) {
-        errorBox.textContent = msg;
-        errorBox.style.display = 'block';
-      } else {
-        alert(msg);
-      }
-      return;
-    }
-
-    localStorage.setItem('minipos_admin_token', data.access_token);
-    cancel2FA();
-    checkAdminSession();
-  } catch (err) {
-    console.error(err);
-    if (errorBox) {
-      errorBox.textContent = 'Error al validar código con el servidor.';
-      errorBox.style.display = 'block';
-    }
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = 'Validar Acceso';
-    }
-  }
-}
-
-function cancel2FA() {
-  const f2aView = document.getElementById('admin2FAView');
-  if (f2aView) f2aView.style.display = 'none';
-  const loginForm = document.getElementById('adminLoginForm');
-  if (loginForm) loginForm.style.display = 'block';
-  const tempTokenInput = document.getElementById('tempToken2FA');
-  if (tempTokenInput) tempTokenInput.value = '';
-  const codeInput = document.getElementById('input2FACode');
-  if (codeInput) codeInput.value = '';
 }
 
 let isHandlingAuthExpiry = false;

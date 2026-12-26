@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel de Administración — ZNexica POS</title>
-  <meta name="description" content="Panel de administración y gestión de suscripciones y pagos de ZNexica POS.">
+  <title>Panel de Administración — ZNexicaPos</title>
+  <meta name="description" content="Panel de administración y gestión de suscripciones y pagos de ZNexicaPos.">
   <link rel="icon" type="image/jpeg" href="/static/images/logo_znexica_neon.jpg">
-  <link rel="stylesheet" href="/static/css/styles.css?v=12.0">
+  <link rel="stylesheet" href="/static/css/styles.css?v=17.0">
   <style>
     /* Estilos específicos para armonizar el dashboard en light-mode */
     .admin-header-bar {
@@ -106,7 +106,7 @@
     }
   </style>
 </head>
-<body class="bg-soft">
+<body class="znx-neon-body admin-neon-body">
 
   <!-- Header / Barra de Navegación Admin (Solo en Login) -->
   <header class="navbar" id="adminTopHeader">
@@ -160,35 +160,6 @@
           Iniciar Sesión
         </button>
       </form>
-
-      <!-- Vista 2FA (Seguridad de Dos Pasos para Administradores) -->
-      <div id="admin2FAView" style="display: none; text-align: center;">
-        <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🔐</div>
-        <h3 style="font-size: 1.15rem; color: #0f172a; margin-bottom: 0.35rem; font-weight: 700;">Verificación en Dos Pasos (2FA)</h3>
-        <p id="admin2FADesc" style="font-size: 0.83rem; color: #64748b; margin-bottom: 1.1rem; line-height: 1.45;">
-          Ingresa el código numérico de <strong>6 dígitos</strong> enviado a tu WhatsApp. Expira en 5 minutos.
-        </p>
-
-        <a id="btnOpenWhatsApp2FA" href="#" target="_blank" style="display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; background: #25d366; color: #ffffff; text-decoration: none; padding: 0.65rem 1.1rem; border-radius: 8px; font-size: 0.84rem; font-weight: 600; margin-bottom: 1.25rem; box-shadow: 0 2px 6px rgba(37,211,102,0.25);">
-          📲 Abrir WhatsApp y Recibir Código
-        </a>
-
-        <form id="admin2FAForm" onsubmit="handleVerify2FA(event)">
-          <input type="hidden" id="tempToken2FA">
-          <div class="form-group" style="margin-bottom: 1.25rem;">
-            <input type="text" id="input2FACode" class="form-input" 
-                   maxlength="6" pattern="[0-9]{6}" inputmode="numeric" 
-                   placeholder="000000" autocomplete="one-time-code" required 
-                   style="text-align: center; font-size: 1.7rem; letter-spacing: 0.45rem; font-weight: 800; color: #0f172a;">
-          </div>
-          <button type="submit" id="btnVerify2FA" class="saas-btn-primary" style="width: 100%; justify-content: center; padding: 0.85rem; font-size: 0.95rem; margin-bottom: 0.75rem;">
-            Validar Acceso
-          </button>
-          <button type="button" onclick="cancel2FA()" style="background: none; border: none; color: #64748b; font-size: 0.8rem; cursor: pointer; text-decoration: underline;">
-            Volver al inicio de sesión
-          </button>
-        </form>
-      </div>
     </div>
 
     <!-- Vista 2: Dashboard Principal de Administración (Estilo Parclgo) -->
@@ -201,7 +172,7 @@
             <a href="/admin" class="parclgo-brand-box">
               <div class="parclgo-brand-icon">⚡</div>
               <div>
-                <div class="parclgo-brand-title">mini<span>POS</span></div>
+                <div class="parclgo-brand-title">ZNexica<span>Pos</span></div>
                 <div class="parclgo-brand-sub">SaaS Management</div>
               </div>
             </a>

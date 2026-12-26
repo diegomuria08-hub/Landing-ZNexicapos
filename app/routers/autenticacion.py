@@ -16,43 +16,6 @@ router = APIRouter(prefix="/api/autenticacion", tags=["Autenticación"])
 
 logger = logging.getLogger("autenticacion")
 
-# Almacén de sesiones temporales 2FA para el Panel Administrativo (expiran en 5 min)
-# Estructura: { temp_token: { "admin_id": int, "code_hash": str, "expires_at": datetime } }
-ADMIN_2FA_STORE = {}
-
-
-def get_admin_phone_for_user(usuario: models.Usuario) -> str:
-    """
-    Determina el número de teléfono exacto de WhatsApp según el administrador que inicia sesión:
-      - Diego_admin: 584243580005
-      - Dannys_Admin (Papá): 584124579238
-    """
-    user_clean = (usuario.telefono or "").strip().lower()
-    admin1_user = os.getenv("ADMIN_USERNAME", "diego_admin").strip().lower()
-    admin2_user = os.getenv("ADMIN2_USERNAME", "dannys_admin").strip().lower()
-
-    if user_clean == admin1_user or "diego" in user_clean:
-        raw_phone = os.getenv("ADMIN1_PHONE", "584243580005").strip()
-    elif user_clean == admin2_user or "dannys" in user_clean or "danny" in user_clean:
-        raw_phone = os.getenv("ADMIN2_PHONE", "584124579238").strip()
-    else:
-        raw_phone = os.getenv("WHATSAPP_ADMIN_PHONE", "584243580005").strip()
-
-    digits_only = "".join(filter(str.isdigit, raw_phone))
-    if digits_only.startswith("0"):
-        digits_only = "58" + digits_only[1:]
-    return digits_only or "584243580005"
-
-
-def _send_2fa_whatsapp(phone: str, code: str):
-    """
-    Hook de integración con el servicio / Chatbot de WhatsApp.
-    Emite el código de 6 dígitos de un solo uso hacia el canal seguro del Administrador.
-    """
-    clean_phone = (phone or "").replace("+", "").replace(" ", "").replace("-", "")
-    logger.info("🔐 [2FA SECURITY BOT] Código de un solo uso para admin (%s): %s (Expira en 5 min)", clean_phone, code)
-    print(f"\n=======================================================\n🔐 [2FA SECURITY BOT] CÓDIGO GENERADO: {code}\nDestinatario WhatsApp: +{clean_phone} (Válido por 5 minutos)\n=======================================================\n")
-
 ENV_PATH = Path(__file__).resolve().parent.parent.parent / ".env"
 load_dotenv(dotenv_path=ENV_PATH, override=True)
 
@@ -307,83 +270,9 @@ def login(login_in: schemas.LoginUsuario, db: Session = Depends(get_db)):
         db.commit()
         db.refresh(usuario)
 
-    # 2FA de seguridad obligatorio para Administradores
-    if usuario.rol == "admin":
-        otp_code = str(secrets.randbelow(900000) + 100000)
-        temp_token = secrets.token_urlsafe(32)
-        code_hash = hashlib.sha256(otp_code.encode("utf-8")).hexdigest()
-
-        ADMIN_2FA_STORE[temp_token] = {
-            "admin_id": usuario.id,
-            "code_hash": code_hash,
-            "expires_at": datetime.utcnow() + timedelta(minutes=5)
-        }
-
-        admin_phone = get_admin_phone_for_user(usuario)
-        _send_2fa_whatsapp(admin_phone, otp_code)
-
-        wa_msg = (
-            f"🔐 *ZNexica POS - Código de Seguridad 2FA*\n\n"
-            f"Hola {usuario.nombre_completo}, tu código de acceso para iniciar sesión es:\n\n"
-            f"👉 *{otp_code}*\n\n"
-            f"(Válido por exactamente 5 minutos. No compartas este código con nadie.)"
-        )
-        encoded_msg = urllib.parse.quote(wa_msg)
-        wa_url = f"https://api.whatsapp.com/send?phone={admin_phone}&text={encoded_msg}"
-        masked_phone = f"+{admin_phone[:4]}***{admin_phone[-4:]}" if len(admin_phone) >= 8 else f"+{admin_phone}"
-
-        return {
-            "requires_2fa": True,
-            "temp_token": temp_token,
-            "message": f"Código de seguridad enviado al WhatsApp del administrador ({masked_phone}).",
-            "whatsapp_url": wa_url,
-            "admin_phone_masked": masked_phone
-        }
-
-    # Clientes: Entrega directa de token JWT
+    # Entrega directa de token JWT (credenciales estándar sin 2FA)
     token = security.create_access_token(data={"sub": usuario.telefono, "role": usuario.rol})
     return {"access_token": token, "token_type": "bearer", "user": usuario, "requires_2fa": False}
-
-
-@router.post("/verify-2fa", response_model=schemas.Token)
-def verify_admin_2fa(payload: schemas.Verify2FAIn, db: Session = Depends(get_db)):
-    """Valida el código 2FA de 6 dígitos para administradores y expide el token definitivo."""
-    temp_token = payload.temp_token
-    session_data = ADMIN_2FA_STORE.get(temp_token)
-
-    if not session_data or datetime.utcnow() > session_data["expires_at"]:
-        ADMIN_2FA_STORE.pop(temp_token, None)
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="El código de seguridad ha expirado o es inválido. Inicia sesión nuevamente."
-        )
-
-    clean_code = payload.code.strip()
-    incoming_hash = hashlib.sha256(clean_code.encode("utf-8")).hexdigest()
-
-    if not secrets.compare_digest(incoming_hash, session_data["code_hash"]):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Código de verificación 2FA incorrecto."
-        )
-
-    admin_id = session_data["admin_id"]
-    ADMIN_2FA_STORE.pop(temp_token, None)
-
-    admin = db.query(models.Usuario).filter(models.Usuario.id == admin_id).first()
-    if not admin:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Administrador no encontrado."
-        )
-
-    final_token = security.create_access_token(data={"sub": admin.telefono, "role": admin.rol})
-    return {
-        "access_token": final_token,
-        "token_type": "bearer",
-        "user": admin,
-        "requires_2fa": False
-    }
 
 
 @router.get("/me", response_model=schemas.UsuarioOut)

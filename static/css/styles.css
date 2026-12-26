@@ -6846,3 +6846,233 @@ body.znx-neon-body .btn-text-change {
   color: #00f0ff !important;
   border-color: rgba(0, 240, 255, 0.4) !important;
 }
+
+
+/* ==========================================================================
+   V17.0: PANEL ADMINISTRATIVO (/admin) — MIAMI NIGHT NEON 100%
+   Negro Abismal #01030a | Superficie #050b18 | Cian Neón #00f0ff |
+   Azul Eléctrico #0077ff | Plata #e2e8f0
+   ========================================================================== */
+
+body.znx-neon-body.admin-neon-body {
+  background: #01030a !important;
+  color: #e2e8f0 !important;
+  --bg-card: #050b18;
+  --bg-soft: #01030a;
+  --border-light: rgba(0, 240, 255, 0.24);
+  --text-heading: #f8fafc;
+  --text-muted: #94a3b8;
+  --green-light: rgba(0, 240, 255, 0.14);
+}
+
+/* Login Admin */
+body.admin-neon-body .login-container-card {
+  background: linear-gradient(165deg, #071022 0%, #020612 100%) !important;
+  border: 1.5px solid rgba(0, 240, 255, 0.45) !important;
+  box-shadow: 0 0 48px rgba(0, 240, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.75) !important;
+  border-radius: 22px !important;
+  padding: 2rem 1.5rem !important;
+  margin: 2.5rem auto !important;
+}
+
+body.admin-neon-body .login-badge-icon {
+  background: rgba(0, 240, 255, 0.12) !important;
+  color: #00f0ff !important;
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.28);
+}
+
+body.admin-neon-body .form-label {
+  color: #e2e8f0 !important;
+}
+
+body.admin-neon-body .admin-container .form-input,
+body.admin-neon-body .admin-container select,
+body.admin-neon-body .admin-container textarea {
+  background: #020612 !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(0, 240, 255, 0.32) !important;
+}
+
+body.admin-neon-body .admin-container .form-input:focus {
+  border-color: #00f0ff !important;
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.2) !important;
+}
+
+body.admin-neon-body .admin-back-btn,
+body.admin-neon-body .admin-logout-top-btn {
+  background: rgba(5, 11, 24, 0.9) !important;
+  color: #00f0ff !important;
+  border: 1px solid rgba(0, 240, 255, 0.4) !important;
+  border-radius: 10px;
+}
+
+body.admin-neon-body .admin-back-btn:hover,
+body.admin-neon-body .admin-logout-top-btn:hover {
+  background: rgba(0, 240, 255, 0.16) !important;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.3);
+}
+
+/* Botones SaaS Admin */
+body.admin-neon-body .saas-btn-primary {
+  background: linear-gradient(135deg, #00f0ff 0%, #0077ff 100%) !important;
+  color: #01030a !important;
+  font-weight: 900 !important;
+  border: none !important;
+  border-radius: 12px !important;
+  box-shadow: 0 0 22px rgba(0, 240, 255, 0.42) !important;
+}
+
+body.admin-neon-body .saas-btn-primary:hover {
+  background: linear-gradient(135deg, #38f6ff 0%, #0ea5e9 100%) !important;
+  box-shadow: 0 0 32px rgba(0, 240, 255, 0.68) !important;
+  transform: translateY(-1px);
+}
+
+body.admin-neon-body .saas-btn-secondary,
+body.admin-neon-body .saas-btn-outline {
+  background: #050b18 !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(0, 240, 255, 0.35) !important;
+  border-radius: 10px !important;
+}
+
+body.admin-neon-body .saas-btn-secondary:hover,
+body.admin-neon-body .saas-btn-outline:hover {
+  background: rgba(0, 240, 255, 0.12) !important;
+  color: #00f0ff !important;
+  border-color: #00f0ff !important;
+}
+
+/* Layout Parclgo Dashboard Admin */
+body.admin-neon-body .parclgo-layout {
+  background: #01030a !important;
+}
+
+body.admin-neon-body .parclgo-sidebar {
+  background: #030816 !important;
+  border-right: 1px solid rgba(0, 240, 255, 0.22) !important;
+}
+
+body.admin-neon-body .parclgo-brand-title {
+  color: #f8fafc !important;
+}
+
+body.admin-neon-body .parclgo-brand-title span {
+  color: #00f0ff !important;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
+}
+
+body.admin-neon-body .parclgo-brand-icon {
+  background: linear-gradient(135deg, #00f0ff 0%, #0077ff 100%) !important;
+  color: #01030a !important;
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
+}
+
+body.admin-neon-body .parclgo-nav-item {
+  color: #cbd5e1 !important;
+  border-radius: 12px;
+}
+
+body.admin-neon-body .parclgo-nav-item:hover {
+  background: rgba(0, 240, 255, 0.1) !important;
+  color: #00f0ff !important;
+}
+
+body.admin-neon-body .parclgo-nav-item.active {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.18) 0%, rgba(0, 119, 255, 0.22) 100%) !important;
+  color: #00f0ff !important;
+  border: 1px solid rgba(0, 240, 255, 0.45) !important;
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.18);
+}
+
+body.admin-neon-body .parclgo-main,
+body.admin-neon-body .parclgo-content {
+  background: #01030a !important;
+}
+
+body.admin-neon-body .parclgo-topbar {
+  background: rgba(3, 8, 22, 0.94) !important;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.22) !important;
+}
+
+body.admin-neon-body .parclgo-topbar-title,
+body.admin-neon-body .parclgo-page-title {
+  color: #f8fafc !important;
+}
+
+body.admin-neon-body .parclgo-user-pill {
+  background: #050b18 !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(0, 240, 255, 0.3) !important;
+}
+
+/* KPI Cards & Secciones Blancas -> Obsidiana Neón */
+body.admin-neon-body .parclgo-kpi-card,
+body.admin-neon-body .saas-card,
+body.admin-neon-body .saas-table-card,
+body.admin-neon-body .admin-section-card,
+body.admin-neon-body .payment-method-admin-card,
+body.admin-neon-body #sectionAdminProfile {
+  background: linear-gradient(165deg, #050b18 0%, #020612 100%) !important;
+  border: 1px solid rgba(0, 240, 255, 0.26) !important;
+  color: #e2e8f0 !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6) !important;
+}
+
+body.admin-neon-body .parclgo-kpi-value {
+  color: #00f0ff !important;
+  text-shadow: 0 0 14px rgba(0, 240, 255, 0.4);
+}
+
+body.admin-neon-body .parclgo-kpi-label {
+  color: #94a3b8 !important;
+}
+
+/* Tablas del Panel Admin */
+body.admin-neon-body .saas-table thead th,
+body.admin-neon-body table thead th {
+  background: #071022 !important;
+  color: #00f0ff !important;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.28) !important;
+}
+
+body.admin-neon-body .saas-table tbody tr,
+body.admin-neon-body table tbody tr {
+  background: #030816 !important;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.12) !important;
+}
+
+body.admin-neon-body .saas-table tbody tr:hover,
+body.admin-neon-body table tbody tr:hover {
+  background: rgba(0, 240, 255, 0.06) !important;
+}
+
+body.admin-neon-body .saas-table td,
+body.admin-neon-body table td {
+  color: #e2e8f0 !important;
+}
+
+body.admin-neon-body .saas-search-input,
+body.admin-neon-body .saas-select,
+body.admin-neon-body .parclgo-search-input {
+  background: #020612 !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(0, 240, 255, 0.32) !important;
+}
+
+body.admin-neon-body .parclgo-pagination-bar {
+  background: #050b18 !important;
+  border-top: 1px solid rgba(0, 240, 255, 0.22) !important;
+  color: #cbd5e1 !important;
+}
+
+body.admin-neon-body .table-link {
+  color: #00f0ff !important;
+}
+
+body.admin-neon-body .badge-aprobado {
+  background: rgba(0, 240, 255, 0.14) !important;
+  color: #00f0ff !important;
+  border: 1px solid rgba(0, 240, 255, 0.45) !important;
+}
