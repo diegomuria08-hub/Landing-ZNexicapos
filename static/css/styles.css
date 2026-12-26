@@ -5916,3 +5916,659 @@ button:active,
     transform: rotate(360deg);
   }
 }
+
+
+/* ==========================================================================
+   MIAMI NIGHT NEON OBSIDIAN + 100% MOBILE-FIRST BLINDADO (v14.0)
+   Colores Oficiales del Logo: Negro Abismal #01030a | Cian Neón #00f0ff |
+   Azul Eléctrico #0077ff | Plata Cromado #e2e8f0
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body.znx-neon-body {
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: #01030a !important;
+  color: #e2e8f0;
+}
+
+/* Evitar desbordamientos en cualquier grid o flex hijo */
+.showcase-body-grid > *,
+.plans-grid-2 > *,
+.pain-grid > *,
+.diff-neon-grid > *,
+.trust-grid > *,
+.sectors-grid > *,
+.hero .container > * {
+  min-width: 0;
+}
+
+/* Ambientación Nocturna Miami en toda la página */
+body.znx-neon-body .navbar {
+  background: rgba(1, 3, 10, 0.94);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.28);
+  box-shadow: 0 4px 24px rgba(0, 240, 255, 0.08);
+  padding: 0.65rem 0;
+}
+
+body.znx-neon-body .navbar-inner {
+  gap: 0.5rem;
+}
+
+body.znx-neon-body .logo-brand {
+  min-width: 0;
+  gap: 0.6rem;
+}
+
+body.znx-neon-body .logo-img {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1.5px solid #00f0ff;
+  box-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
+}
+
+body.znx-neon-body .logo-text {
+  color: #f8fafc;
+  font-size: 1.15rem;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+body.znx-neon-body .logo-text span {
+  color: #00f0ff;
+  text-shadow: 0 0 12px rgba(0, 240, 255, 0.65);
+}
+
+body.znx-neon-body .logo-subtitle {
+  display: block;
+  font-size: 0.65rem;
+  color: #94a3b8;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.znx-neon-body .navbar-right-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+body.znx-neon-body .navbar-crown-badge {
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.45);
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.22);
+  padding: 0.28rem 0.55rem;
+  border-radius: 10px;
+}
+
+body.znx-neon-body .crown-stars {
+  color: #00f0ff;
+  font-weight: 800;
+}
+
+body.znx-neon-body .hamburger-btn span {
+  background: #00f0ff;
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+}
+
+@media (max-width: 1023px) {
+  body.znx-neon-body .nav-menu {
+    background: rgba(2, 6, 18, 0.98) !important;
+    border-top: 1px solid rgba(0, 240, 255, 0.25);
+  }
+  body.znx-neon-body .nav-menu .nav-link {
+    color: #e2e8f0;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.12);
+  }
+}
+
+body.znx-neon-body .nav-cta-btn {
+  background: linear-gradient(135deg, #00f0ff 0%, #0077ff 100%);
+  color: #01030a !important;
+  font-weight: 900;
+  border-radius: 10px;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+}
+
+/* HERO MIAMI NIGHT + GRID CIBERNÉTICO */
+body.znx-neon-body .hero {
+  position: relative;
+  padding: 5.5rem 0 3.25rem;
+  background-color: #01030a;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(0, 119, 255, 0.28) 0%, rgba(1, 3, 10, 0.96) 62%),
+    linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 42px 42px, 42px 42px;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.28);
+}
+
+.hero-neon-orb.orb-left {
+  width: 320px;
+  height: 320px;
+  top: -90px;
+  left: -90px;
+  background: radial-gradient(circle, rgba(0, 240, 255, 0.28) 0%, transparent 70%);
+}
+
+.hero-neon-orb.orb-right {
+  width: 340px;
+  height: 340px;
+  bottom: -90px;
+  right: -90px;
+  background: radial-gradient(circle, rgba(0, 119, 255, 0.3) 0%, transparent 70%);
+}
+
+body.znx-neon-body .hero-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  background: rgba(0, 240, 255, 0.1);
+  color: #00f0ff;
+  border: 1px solid rgba(0, 240, 255, 0.55);
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.22);
+  font-size: 0.8rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+body.znx-neon-body .hero-title {
+  font-size: clamp(1.85rem, 6.5vw, 3.45rem);
+  line-height: 1.12;
+  color: #f8fafc;
+  margin-bottom: 1rem;
+  letter-spacing: -0.02em;
+}
+
+body.znx-neon-body .hero-title highlight {
+  background: linear-gradient(90deg, #00f0ff 0%, #38bdf8 55%, #f8fafc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.55));
+}
+
+body.znx-neon-body .hero-title-sub {
+  font-size: clamp(1.02rem, 3.2vw, 1.55rem);
+  color: #cbd5e1;
+}
+
+body.znx-neon-body .super-phrase-card {
+  background: linear-gradient(145deg, rgba(5, 11, 24, 0.94) 0%, rgba(2, 6, 18, 0.98) 100%);
+  border: 1px solid rgba(0, 240, 255, 0.48);
+  border-left: 4px solid #00f0ff;
+  box-shadow: 0 0 30px rgba(0, 240, 255, 0.16), inset 0 0 18px rgba(0, 119, 255, 0.12);
+  padding: 1.05rem 1.15rem;
+}
+
+body.znx-neon-body .super-phrase-lead {
+  color: #00f0ff;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
+}
+
+body.znx-neon-body .hero-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+body.znx-neon-body .hero-actions .btn-primary,
+body.znx-neon-body .hero-actions .btn-secondary {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+  padding: 0.95rem 1.25rem;
+  border-radius: 14px;
+  font-size: 0.98rem;
+}
+
+body.znx-neon-body .btn-primary {
+  background: linear-gradient(135deg, #00f0ff 0%, #0077ff 100%);
+  color: #01030a;
+  font-weight: 900;
+  border: none;
+  box-shadow: 0 0 24px rgba(0, 240, 255, 0.45);
+}
+
+body.znx-neon-body .btn-primary:hover {
+  box-shadow: 0 0 34px rgba(0, 240, 255, 0.7);
+}
+
+body.znx-neon-body .btn-secondary {
+  background: rgba(5, 11, 24, 0.92);
+  color: #e2e8f0;
+  border: 1.5px solid rgba(0, 240, 255, 0.42);
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.12);
+}
+
+body.znx-neon-body .btn-secondary:hover {
+  border-color: #00f0ff;
+  color: #00f0ff;
+}
+
+/* TRUST BAR RESPONSIVO */
+body.znx-neon-body .trust-bar {
+  background: #020612;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+  padding: 1.25rem 0;
+}
+
+body.znx-neon-body .trust-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+@media (max-width: 359px) {
+  body.znx-neon-body .trust-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+body.znx-neon-body .trust-item {
+  background: rgba(5, 11, 24, 0.85);
+  border: 1px solid rgba(0, 240, 255, 0.2);
+  border-radius: 14px;
+  padding: 0.75rem 0.85rem;
+  gap: 0.6rem;
+}
+
+body.znx-neon-body .trust-text {
+  color: #f8fafc;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+body.znx-neon-body .trust-text span {
+  display: block;
+  color: #94a3b8;
+  font-size: 0.74rem;
+  font-weight: 500;
+  margin-top: 0.15rem;
+}
+
+/* ENCABEZADOS DE SECCIÓN */
+body.znx-neon-body .section-subtitle {
+  display: inline-block;
+  background: rgba(0, 240, 255, 0.1);
+  color: #00f0ff;
+  border: 1px solid rgba(0, 240, 255, 0.42);
+  box-shadow: 0 0 14px rgba(0, 240, 255, 0.18);
+  padding: 0.32rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin-bottom: 0.7rem;
+}
+
+body.znx-neon-body .section-title {
+  font-size: clamp(1.45rem, 5vw, 2.35rem);
+  color: #f8fafc;
+  line-height: 1.18;
+}
+
+body.znx-neon-body .section-description {
+  color: #94a3b8;
+  font-size: 0.95rem;
+}
+
+/* PAIN SECTION / CARDS OSCURAS NEÓN */
+body.znx-neon-body .pain-section {
+  background: #01030a;
+  padding: 3rem 0;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+}
+
+body.znx-neon-body .pain-card {
+  background: linear-gradient(160deg, #050b18 0%, #020612 100%);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+/* SHOWCASE MÓDULOS 100% RESPONSIVO */
+body.znx-neon-body .showcase-section {
+  background: #020612;
+  padding: 3rem 0;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.18);
+}
+
+body.znx-neon-body .showcase-view-switch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+body.znx-neon-body .view-switch-btn {
+  background: #050b18;
+  color: #cbd5e1;
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  border-radius: 12px;
+  padding: 0.6rem 0.95rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+body.znx-neon-body .view-switch-btn.active {
+  background: linear-gradient(135deg, #00f0ff 0%, #0077ff 100%);
+  color: #01030a;
+  border-color: transparent;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.42);
+}
+
+/* Carrusel horizontal táctil en móvil para no romper el layout */
+body.znx-neon-body .tab-pills {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 0.55rem;
+  padding: 0.25rem 0 0.75rem;
+  margin-bottom: 1rem;
+}
+
+body.znx-neon-body .tab-pills::-webkit-scrollbar {
+  display: none;
+}
+
+body.znx-neon-body .tab-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  background: #050b18;
+  color: #cbd5e1;
+  border: 1px solid rgba(0, 240, 255, 0.22);
+  border-radius: 999px;
+  padding: 0.52rem 0.95rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+body.znx-neon-body .tab-btn.active {
+  background: linear-gradient(135deg, #00f0ff 0%, #0077ff 100%);
+  color: #01030a;
+  font-weight: 900;
+  border-color: transparent;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+}
+
+body.znx-neon-body .mockup-display-card {
+  background: linear-gradient(160deg, #050b18 0%, #020612 100%);
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 20px;
+  padding: 1rem;
+  box-shadow: 0 0 36px rgba(0, 240, 255, 0.12);
+}
+
+body.znx-neon-body .showcase-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+body.znx-neon-body .showcase-nav-btn {
+  background: rgba(0, 240, 255, 0.1);
+  color: #00f0ff;
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  border-radius: 10px;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+body.znx-neon-body .showcase-counter {
+  color: #e2e8f0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+body.znx-neon-body .showcase-body-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+body.znx-neon-body .mockup-viewport img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+}
+
+body.znx-neon-body .mockup-expand-helper-btn {
+  width: 100%;
+  margin-top: 0.65rem;
+  background: rgba(0, 240, 255, 0.08);
+  color: #00f0ff;
+  border: 1px solid rgba(0, 240, 255, 0.35);
+  border-radius: 10px;
+  padding: 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+body.znx-neon-body .module-tag {
+  display: inline-block;
+  background: rgba(0, 240, 255, 0.14);
+  color: #00f0ff;
+  border: 1px solid rgba(0, 240, 255, 0.4);
+  border-radius: 999px;
+  padding: 0.28rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  margin-bottom: 0.55rem;
+}
+
+body.znx-neon-body .tab-info h3 {
+  color: #f8fafc;
+  font-size: 1.18rem;
+  margin-bottom: 0.5rem;
+}
+
+body.znx-neon-body .tab-info p {
+  color: #cbd5e1;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  margin-bottom: 0.85rem;
+}
+
+body.znx-neon-body .feature-bullet-item {
+  color: #e2e8f0;
+  font-size: 0.88rem;
+  margin-bottom: 0.45rem;
+}
+
+body.znx-neon-body .feature-bullet-icon {
+  color: #00f0ff;
+  font-weight: 900;
+}
+
+body.znx-neon-body .showcase-cta-btn {
+  display: inline-flex;
+  width: 100%;
+  justify-content: center;
+  margin-top: 0.85rem;
+  padding: 0.85rem 1.2rem;
+  border-radius: 12px;
+}
+
+/* RUBROS / SECTORES */
+body.znx-neon-body .sectors-section {
+  background: #01030a;
+  padding: 3rem 0;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+}
+
+body.znx-neon-body .sectors-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 349px) {
+  body.znx-neon-body .sectors-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+body.znx-neon-body .sector-pill {
+  background: #050b18;
+  border: 1px solid rgba(0, 240, 255, 0.28);
+  color: #f1f5f9;
+  font-size: 0.86rem;
+  padding: 0.85rem 0.7rem;
+}
+
+/* DIFERENCIADORES (3 TARJETAS SIMÉTRICAS) */
+body.znx-neon-body .differentiators-section {
+  background: #020612;
+  padding: 3rem 0;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.18);
+}
+
+body.znx-neon-body .diff-neon-card {
+  background: linear-gradient(160deg, #050b18 0%, #020612 100%);
+  border: 1px solid rgba(0, 240, 255, 0.28);
+}
+
+body.znx-neon-body .diff-neon-icon {
+  font-size: 1.9rem;
+  margin-bottom: 0.65rem;
+}
+
+/* PLANES NEÓN MIAMI */
+body.znx-neon-body .plans-section {
+  background: #01030a;
+  padding: 3.25rem 0;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+}
+
+body.znx-neon-body .plan-card {
+  background: #050b18;
+  border-radius: 22px;
+  padding: 1.4rem 1.2rem;
+}
+
+body.znx-neon-body .plan-price {
+  font-size: 2.35rem;
+  font-weight: 900;
+  color: #f8fafc;
+}
+
+body.znx-neon-body .plan-neon-pro .plan-price {
+  color: #00f0ff;
+  text-shadow: 0 0 22px rgba(0, 240, 255, 0.55);
+}
+
+body.znx-neon-body .plan-lot-total-pill {
+  font-size: 0.82rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 10px;
+}
+
+body.znx-neon-body .btn-select-plan {
+  width: 100%;
+  padding: 0.95rem 1rem;
+  border-radius: 14px;
+  font-size: 0.96rem;
+}
+
+/* CTA BANNER MIAMI */
+body.znx-neon-body .cta-banner {
+  background: radial-gradient(circle at center, rgba(0, 240, 255, 0.18) 0%, #020612 72%);
+  border-top: 1px solid rgba(0, 240, 255, 0.25);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.25);
+  padding: 3rem 0;
+  text-align: center;
+}
+
+body.znx-neon-body .cta-banner h2 {
+  color: #f8fafc;
+  font-size: clamp(1.45rem, 5vw, 2.2rem);
+}
+
+body.znx-neon-body .cta-banner p {
+  color: #cbd5e1;
+}
+
+body.znx-neon-body .btn-cta-white {
+  background: linear-gradient(135deg, #00f0ff 0%, #0077ff 100%);
+  color: #01030a !important;
+  font-weight: 900;
+  border-radius: 14px;
+  box-shadow: 0 0 26px rgba(0, 240, 255, 0.45);
+}
+
+/* MODALES & LIGHTBOX 100% RESPONSIVOS EN MÓVIL */
+body.znx-neon-body .modal-content {
+  width: calc(100vw - 1.25rem) !important;
+  max-width: 520px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: 1.2rem !important;
+  background: #050b18 !important;
+  border: 1.5px solid rgba(0, 240, 255, 0.45) !important;
+  box-shadow: 0 0 44px rgba(0, 240, 255, 0.22) !important;
+}
+
+body.znx-neon-body .screenshot-lightbox-card {
+  width: calc(100vw - 1rem) !important;
+  max-height: 94dvh;
+  background: #050b18;
+  border: 1px solid rgba(0, 240, 255, 0.45);
+}
+
+/* BREAKPOINTS TABLET Y DESKTOP */
+@media (min-width: 640px) {
+  body.znx-neon-body .hero-actions {
+    flex-direction: row;
+    width: auto;
+  }
+  body.znx-neon-body .hero-actions .btn-primary,
+  body.znx-neon-body .hero-actions .btn-secondary {
+    width: auto;
+  }
+  body.znx-neon-body .trust-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  body.znx-neon-body .sectors-grid {
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  body.znx-neon-body .tab-pills {
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow-x: visible;
+  }
+  body.znx-neon-body .showcase-body-grid {
+    grid-template-columns: 1.15fr 1fr;
+    gap: 2rem;
+  }
+  body.znx-neon-body .diff-neon-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  body.znx-neon-body .showcase-cta-btn {
+    width: auto;
+  }
+}
