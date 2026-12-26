@@ -7309,3 +7309,30 @@ body.admin-neon-body .saas-btn-danger:hover {
   0% { transform: translateX(-110%); }
   100% { transform: translateX(240%); }
 }
+
+
+/* ==========================================================================
+   V20.0: FORZAR TEXTO CLARO EN CELDAS DE TABLAS ADMIN (SOBRESCRIBE INLINE #0f172a)
+   ========================================================================== */
+
+body.admin-neon-body .parclgo-table tbody td,
+body.admin-neon-body .parclgo-table tbody td div,
+body.admin-neon-body .parclgo-table tbody td span:not(.status-badge):not(.badge-aprobado):not(.badge-pendiente):not(.badge-rechazado),
+body.admin-neon-body .parclgo-table tbody td strong,
+body.admin-neon-body .parclgo-table tbody td b,
+body.admin-neon-body .parclgo-table tbody td a:not(.saas-btn-primary):not(.saas-btn-danger):not(.table-link) {
+  color: #e2e8f0 !important;
+}
+
+body.admin-neon-body .parclgo-table tbody td small {
+  color: #94a3b8 !important;
+}
+
+body.admin-neon-body .parclgo-table tbody td .table-link {
+  color: #38bdf8 !important;
+}
+
+body.admin-neon-body .parclgo-table tbody td .status-badge,
+body.admin-neon-body .parclgo-table tbody td [class*="badge-"] {
+  color: inherit;
+}
