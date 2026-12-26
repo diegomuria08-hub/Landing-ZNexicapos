@@ -621,9 +621,9 @@ function formatPaymentDetails(raw) {
       const label = p.substring(0, colonIdx).trim();
       const val = p.substring(colonIdx + 1).trim();
       if (label.toLowerCase().includes('fecha')) {
-        html += `<div><span style="color: #64748b;">${escapeHtml(label)}:</span> <strong style="color: #1e40af; background: #dbeafe; padding: 0.1rem 0.4rem; border-radius: 4px; display: inline-block;">📅 ${escapeHtml(val)}</strong></div>`;
+        html += `<div><span style="color: #94a3b8;">${escapeHtml(label)}:</span> <strong style="color: #93c5fd; background: rgba(59, 130, 246, 0.16); border: 1px solid rgba(96, 165, 250, 0.4); padding: 0.12rem 0.45rem; border-radius: 6px; display: inline-block;">📅 ${escapeHtml(val)}</strong></div>`;
       } else if (label.toLowerCase().includes('ref')) {
-        html += `<div><span style="color: #64748b;">${escapeHtml(label)}:</span> <strong style="color: #065f46; background: #d1fae5; padding: 0.1rem 0.4rem; border-radius: 4px; display: inline-block;">#${escapeHtml(val)}</strong></div>`;
+        html += `<div><span style="color: #94a3b8;">${escapeHtml(label)}:</span> <strong style="color: #22d3ee; background: rgba(0, 229, 255, 0.14); border: 1px solid rgba(0, 229, 255, 0.45); padding: 0.12rem 0.45rem; border-radius: 6px; display: inline-block;">#${escapeHtml(val)}</strong></div>`;
       } else {
         html += `<div><span style="color: #64748b;">${escapeHtml(label)}:</span> <span style="font-weight: 600; color: #1e293b;">${escapeHtml(val)}</span></div>`;
       }

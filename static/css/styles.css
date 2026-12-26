@@ -7336,3 +7336,43 @@ body.admin-neon-body .parclgo-table tbody td .status-badge,
 body.admin-neon-body .parclgo-table tbody td [class*="badge-"] {
   color: inherit;
 }
+
+
+/* ==========================================================================
+   V21.0: CONTRASTE EXACTO EN BADGES Y BOTONES DE TABLA ADMIN
+   ========================================================================== */
+
+body.admin-neon-body .parclgo-table .badge-aprobado,
+body.admin-neon-body .badge-aprobado {
+  background: rgba(0, 229, 255, 0.14) !important;
+  color: #38f6ff !important;
+  border: 1px solid rgba(0, 229, 255, 0.5) !important;
+}
+
+body.admin-neon-body .parclgo-table .badge-pendiente,
+body.admin-neon-body .badge-pendiente {
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #fcd34d !important;
+  border: 1px solid rgba(245, 158, 11, 0.5) !important;
+}
+
+body.admin-neon-body .parclgo-table .badge-rechazado,
+body.admin-neon-body .badge-rechazado {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #fca5a5 !important;
+  border: 1px solid rgba(248, 113, 113, 0.5) !important;
+}
+
+body.admin-neon-body .parclgo-table button:not(.saas-btn-danger):not(.saas-btn-primary),
+body.admin-neon-body .parclgo-table .parclgo-btn-view {
+  background: rgba(15, 23, 42, 0.92) !important;
+  color: #bae6fd !important;
+  border: 1px solid rgba(0, 229, 255, 0.38) !important;
+}
+
+body.admin-neon-body .parclgo-table button:not(.saas-btn-danger):not(.saas-btn-primary):hover,
+body.admin-neon-body .parclgo-table .parclgo-btn-view:hover {
+  background: rgba(0, 229, 255, 0.16) !important;
+  color: #38f6ff !important;
+  border-color: #00e5ff !important;
+}
