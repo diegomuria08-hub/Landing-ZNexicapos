@@ -7376,3 +7376,46 @@ body.admin-neon-body .parclgo-table .parclgo-btn-view:hover {
   color: #38f6ff !important;
   border-color: #00e5ff !important;
 }
+
+
+/* ==========================================================================
+   V22.0: FIX .parclgo-badge* Y .parclgo-user-avatar EN TABLAS ADMIN
+   ========================================================================== */
+
+body.admin-neon-body .parclgo-badge {
+  font-weight: 800 !important;
+}
+
+body.admin-neon-body .parclgo-badge-active {
+  background: rgba(0, 229, 255, 0.14) !important;
+  color: #38f6ff !important;
+  border: 1px solid rgba(0, 229, 255, 0.5) !important;
+}
+
+body.admin-neon-body .parclgo-badge-active .parclgo-badge-dot {
+  background: #00e5ff !important;
+  box-shadow: 0 0 8px #00e5ff;
+}
+
+body.admin-neon-body .parclgo-badge-pending,
+body.admin-neon-body .parclgo-badge-warning {
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #fcd34d !important;
+  border: 1px solid rgba(245, 158, 11, 0.5) !important;
+}
+
+body.admin-neon-body .parclgo-badge-rejected,
+body.admin-neon-body .parclgo-badge-danger,
+body.admin-neon-body .parclgo-badge-inactive {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #fca5a5 !important;
+  border: 1px solid rgba(248, 113, 113, 0.5) !important;
+}
+
+body.admin-neon-body .parclgo-table .parclgo-user-avatar {
+  background: linear-gradient(135deg, #0077ff 0%, #00e5ff 100%) !important;
+  color: #01030a !important;
+  font-weight: 900 !important;
+  border: 1px solid rgba(0, 229, 255, 0.6) !important;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
+}
