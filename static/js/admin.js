@@ -316,7 +316,7 @@ function renderPaymentMethodsTable(methods) {
       <td style="text-align: center;"><input type="checkbox" class="saas-checkbox pm-row-checkbox" value="${m.id}"></td>
       <td>
         <div class="parclgo-cell-user">
-          <div class="parclgo-user-avatar" style="background: #f1f5f9; color: #0f172a; font-size: 1.15rem;">${typeIcon}</div>
+          <div class="parclgo-user-avatar" style="font-size: 1.15rem;">${typeIcon}</div>
           <div>
             <div class="parclgo-cell-bold">${escapeHtml(m.titulo)}</div>
             <span class="parclgo-cell-sub" style="font-weight: 600; color: #059669;">${typeLabel}</span>
@@ -1391,17 +1391,17 @@ function renderClientsTable(clients) {
       serviceBadge = `<span class="parclgo-badge parclgo-badge-pending"><span class="parclgo-badge-dot"></span>Pendiente Aprobación</span>`;
       statusMsgColor = '#b45309';
     } else if (c.estado_servicio === 'error_sync_app') {
-      serviceBadge = `<span class="parclgo-badge" style="background:#fef3c7; color:#92400e;"><span class="parclgo-badge-dot" style="background:#d97706;"></span>Pago OK • Falta Sync App</span>`;
-      statusMsgColor = '#b45309';
+      serviceBadge = `<span class="parclgo-badge parclgo-badge-warning"><span class="parclgo-badge-dot"></span>Pago OK • Falta Sync App</span>`;
+      statusMsgColor = '#fcd34d';
     } else if (c.esta_vencido || c.estado_servicio === 'vencido') {
       serviceBadge = `<span class="parclgo-badge parclgo-badge-rejected"><span class="parclgo-badge-dot"></span>Vencido (Servicio Suspendido)</span>`;
-      statusMsgColor = '#dc2626';
+      statusMsgColor = '#fca5a5';
     } else if (c.esta_bloqueado || c.estado_servicio === 'suspendido') {
       serviceBadge = `<span class="parclgo-badge parclgo-badge-rejected"><span class="parclgo-badge-dot"></span>Servicio Suspendido</span>`;
-      statusMsgColor = '#dc2626';
+      statusMsgColor = '#fca5a5';
     } else if (c.estado_servicio === 'por_vencer') {
-      serviceBadge = `<span class="parclgo-badge" style="background:#fef3c7; color:#92400e;"><span class="parclgo-badge-dot" style="background:#d97706;"></span>Por Vencer (${c.dias_restantes}d)</span>`;
-      statusMsgColor = '#b45309';
+      serviceBadge = `<span class="parclgo-badge parclgo-badge-warning"><span class="parclgo-badge-dot"></span>Por Vencer (${c.dias_restantes}d)</span>`;
+      statusMsgColor = '#fcd34d';
     } else {
       serviceBadge = `<span class="parclgo-badge parclgo-badge-active"><span class="parclgo-badge-dot"></span>Activo en la App</span>`;
       statusMsgColor = '#22d3ee';

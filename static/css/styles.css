@@ -7419,3 +7419,67 @@ body.admin-neon-body .parclgo-table .parclgo-user-avatar {
   border: 1px solid rgba(0, 229, 255, 0.6) !important;
   box-shadow: 0 0 12px rgba(0, 229, 255, 0.25);
 }
+
+
+/* ==========================================================================
+   V23.0: COHERENCIA TOTAL EN .btn-micro*, .parclgo-badge-warning Y PERFIL
+   ========================================================================== */
+
+body.admin-neon-body .parclgo-badge-warning .parclgo-badge-dot {
+  background: #f59e0b !important;
+  box-shadow: 0 0 8px #f59e0b;
+}
+
+body.admin-neon-body .parclgo-badge-pending .parclgo-badge-dot {
+  background: #f59e0b !important;
+}
+
+body.admin-neon-body .parclgo-badge-rejected .parclgo-badge-dot,
+body.admin-neon-body .parclgo-badge-inactive .parclgo-badge-dot {
+  background: #f87171 !important;
+}
+
+body.admin-neon-body .btn-micro {
+  background: rgba(15, 23, 42, 0.92) !important;
+  color: #bae6fd !important;
+  border: 1px solid rgba(0, 229, 255, 0.35) !important;
+}
+
+body.admin-neon-body .btn-micro:hover {
+  background: rgba(0, 229, 255, 0.16) !important;
+  color: #38f6ff !important;
+  border-color: #00e5ff !important;
+}
+
+body.admin-neon-body .btn-micro-success {
+  background: rgba(0, 229, 255, 0.16) !important;
+  color: #38f6ff !important;
+  border: 1px solid rgba(0, 229, 255, 0.55) !important;
+}
+
+body.admin-neon-body .btn-micro-success:hover {
+  background: #00e5ff !important;
+  color: #01030a !important;
+}
+
+body.admin-neon-body .btn-micro-danger {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #fca5a5 !important;
+  border: 1px solid rgba(248, 113, 113, 0.5) !important;
+}
+
+body.admin-neon-body .btn-micro-danger:hover {
+  background: rgba(239, 68, 68, 0.32) !important;
+  color: #fecaca !important;
+}
+
+body.admin-neon-body .btn-micro-wa {
+  background: rgba(56, 189, 248, 0.14) !important;
+  color: #38bdf8 !important;
+  border: 1px solid rgba(56, 189, 248, 0.48) !important;
+}
+
+body.admin-neon-body .btn-micro-wa:hover {
+  background: #38bdf8 !important;
+  color: #01030a !important;
+}

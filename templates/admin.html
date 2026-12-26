@@ -6,7 +6,7 @@
   <title>Panel de Administración — ZNexicaPos</title>
   <meta name="description" content="Panel de administración y gestión de suscripciones y pagos de ZNexicaPos.">
   <link rel="icon" type="image/jpeg" href="/static/images/logo_znexica_neon.jpg">
-  <link rel="stylesheet" href="/static/css/styles.css?v=22.0">
+  <link rel="stylesheet" href="/static/css/styles.css?v=23.0">
   <style>
     /* Estilos específicos para armonizar el dashboard en light-mode */
     .admin-header-bar {
@@ -152,7 +152,7 @@
         <p>Ingresa tus credenciales autorizadas para gestionar el sistema.</p>
       </div>
 
-      <div id="adminLoginError" style="display: none; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.84rem; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; line-height: 1.4;"></div>
+      <div id="adminLoginError" style="display: none; margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.84rem; background: rgba(239,68,68,0.16); color: #fecaca; border: 1px solid rgba(248,113,113,0.45); line-height: 1.4;"></div>
       <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
         <div class="form-group" style="margin-bottom: 1.15rem;">
           <label class="form-label" for="adminUser">Usuario</label>
@@ -535,7 +535,7 @@
 
           <!-- SECCIÓN 3: PERFIL DE ADMINISTRADOR Y MANTENIMIENTO DEL SISTEMA -->
           <div id="sectionAdminProfile" class="parclgo-card" style="display: none; padding: 1.5rem;">
-            <div style="border-bottom: 1px solid #f1f5f9; padding-bottom: 1rem; margin-bottom: 1.5rem;">
+            <div style="border-bottom: 1px solid rgba(0,229,255,0.2); padding-bottom: 1rem; margin-bottom: 1.5rem;">
               <h3 style="margin: 0; font-size: 1.25rem; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 0.5rem;">
                 <span style="background: #eef2ff; color: #4f46e5; width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem;">👤</span>
                 Mi Perfil Administrativo
@@ -547,14 +547,14 @@
 
             <!-- Alertas dinámicas de éxito / error -->
             <div id="adminProfileSuccessAlert" style="display: none; margin-bottom: 1.25rem; padding: 0.85rem 1rem; border-radius: 10px; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; font-size: 0.88rem; font-weight: 600;"></div>
-            <div id="adminProfileErrorAlert" style="display: none; margin-bottom: 1.25rem; padding: 0.85rem 1rem; border-radius: 10px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; font-size: 0.88rem;"></div>
+            <div id="adminProfileErrorAlert" style="display: none; margin-bottom: 1.25rem; padding: 0.85rem 1rem; border-radius: 10px; background: rgba(239,68,68,0.16); color: #fecaca; border: 1px solid rgba(248,113,113,0.45); font-size: 0.88rem;"></div>
 
             <!-- Formulario de Actualización de Perfil -->
             <form id="adminProfileForm" onsubmit="handleAdminProfileSubmit(event)" style="max-width: 800px;">
               <div class="admin-profile-cards-grid">
                 
                 <!-- Tarjeta 1: Información de Usuario -->
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem;">
+                <div style="background: #030816; border: 1px solid rgba(0,229,255,0.25); border-radius: 12px; padding: 1.25rem;">
                   <h4 style="margin: 0 0 1rem 0; font-size: 0.95rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 0.4rem;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                     Datos de la Cuenta
@@ -580,7 +580,7 @@
                 </div>
 
                 <!-- Tarjeta 2: Cambio de Contraseña -->
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem;">
+                <div style="background: #030816; border: 1px solid rgba(0,229,255,0.25); border-radius: 12px; padding: 1.25rem;">
                   <h4 style="margin: 0 0 1rem 0; font-size: 0.95rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 0.4rem;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                     Seguridad y Contraseña
@@ -760,7 +760,7 @@
     </div>
   </div>
 
-  <script src="/static/js/admin.js?v=14.0"></script>
+  <script src="/static/js/admin.js?v=15.0"></script>
   <script>
     // Sobrescribir togglePmTypeFields directamente en el HTML para evitar caché agresivo
     window.togglePmTypeFields = function() {
