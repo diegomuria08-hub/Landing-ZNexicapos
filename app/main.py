@@ -24,8 +24,10 @@ Base.metadata.create_all(bind=engine)
 try:
     with engine.begin() as conn:
         conn.execute(text("ALTER TABLE usuarios ADD COLUMN IF NOT EXISTS prov_cipher TEXT"))
+        conn.execute(text("ALTER TABLE suscripciones ADD COLUMN IF NOT EXISTS folios_incluidos INTEGER DEFAULT 1200"))
+        conn.execute(text("ALTER TABLE acceso_minipos_api ADD COLUMN IF NOT EXISTS folios_incluidos INTEGER DEFAULT 0"))
 except Exception as _mig_err:
-    print(f"[INFO] Verificación de columna prov_cipher: {_mig_err}")
+    print(f"[INFO] Verificación de columnas en BD: {_mig_err}")
 
 try:
     _init_db = SessionLocal()
@@ -56,19 +58,19 @@ def enforce_expired_services_in_db():
 
             if not latest_sub:
                 fecha_inicio = c.creado_en or now_caracas
-                fecha_fin = fecha_inicio + timedelta(days=30)
                 latest_sub = models.Suscripcion(
                     usuario_id=c.id,
-                    codigo_plan="BEGINNER",
-                    nombre_plan="Plan Beginner (Hasta 5 artículos/factura)",
-                    monto_usd=5.0,
+                    codigo_plan="STARTER",
+                    nombre_plan="Plan Starter (1.200 Folios Sin Vencimiento)",
+                    monto_usd=180.0,
+                    folios_incluidos=1200,
                     metodo_pago="Registro Web",
                     referencia_ultimos4="REGISTRO",
                     estado="pendiente" if c.esta_bloqueado else "aprobado",
                     tiene_web=True,
                     acepto_disclaimer_web=True,
                     fecha_inicio=fecha_inicio,
-                    fecha_fin=fecha_fin,
+                    fecha_fin=None,
                     creado_en=fecha_inicio,
                     tenant_provisioning_status="pendiente"
                 )
@@ -84,7 +86,7 @@ def enforce_expired_services_in_db():
                 try:
                     from app.services.provisioning import provision_tenant_sync, ProvisioningConflictError, sync_app_access
                     sub_code = (latest_sub.codigo_plan or "PRO").strip().upper()
-                    remote_plan_code = "BASIC" if sub_code in ("BEGINNER", "BASIC", "FREE") else "PRO"
+                    remote_plan_code = "BASIC" if sub_code in ("STARTER", "STARTED", "BEGINNER", "BASIC", "FREE") else "PRO"
                     remote_resp = provision_tenant_sync(
                         company_name=c.nombre_empresa or f"Negocio de {c.nombre_completo}",
                         admin_name=c.nombre_completo,
@@ -113,11 +115,10 @@ def enforce_expired_services_in_db():
             if latest_sub.estado != "aprobado":
                 continue
 
-            fecha_inicio = latest_sub.fecha_inicio or c.creado_en or now_caracas
-            fecha_fin = latest_sub.fecha_fin if latest_sub.fecha_fin else (fecha_inicio + timedelta(days=30))
-            if not latest_sub.fecha_fin:
-                latest_sub.fecha_fin = fecha_fin
-                updated = True
+            # Los folios no vencen por calendario; solo suspender si tiene fecha_fin explícita y ya venció
+            fecha_fin = latest_sub.fecha_fin
+            if not fecha_fin:
+                continue
 
             delta = (fecha_fin.date() - now_caracas.date()).days
             esta_vencido = delta <= 0

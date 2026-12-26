@@ -12,7 +12,7 @@ class RegistroUsuario(BaseModel):
     email: Optional[str] = Field(None, max_length=150)
     telefono: str = Field(..., min_length=6, max_length=50)
     password: str = Field(..., min_length=8, max_length=64)
-    codigo_plan: Optional[str] = Field("BEGINNER", max_length=50)
+    codigo_plan: Optional[str] = Field("STARTER", max_length=50)
 
     @field_validator("password")
     def validate_password_strength(cls, v: str):
@@ -110,6 +110,7 @@ class SuscripcionOut(BaseModel):
     codigo_plan: str
     nombre_plan: str
     monto_usd: float
+    folios_incluidos: Optional[int] = 1200
     metodo_pago: str
     referencia_ultimos4: str
     ruta_comprobante: Optional[str] = None
@@ -144,6 +145,7 @@ class AccesoMiniposOut(BaseModel):
     esta_bloqueado: bool = False
     estado: str = "activo"
     plan_activo: str
+    folios_incluidos: Optional[int] = 0
     mensaje_bloqueo: Optional[str] = ""
     fecha_expiracion: Optional[datetime] = None
     ultima_sincronizacion: datetime

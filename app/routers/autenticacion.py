@@ -157,21 +157,23 @@ def register(user_in: schemas.RegistroUsuario, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(usuario)
 
-    # Determinar el plan exacto elegido por el cliente al registrarse (Beginner, Pro o Ultra)
+    # Determinar el plan exacto elegido por el cliente al registrarse (STARTER 1.200 F o PRO 5.000 F)
     from datetime import timedelta
     from app.services.provisioning import provision_tenant_sync, ProvisioningConflictError
     from app.services.time_service import get_realtime_caracas_now
     from app.routers.suscripciones import PLANS_INFO
 
-    requested_plan_key = (user_in.codigo_plan or "BEGINNER").strip().upper()
-    selected_plan_meta = PLANS_INFO.get(requested_plan_key, PLANS_INFO["BEGINNER"])
+    requested_plan_key = (user_in.codigo_plan or "STARTER").strip().upper()
+    selected_plan_meta = PLANS_INFO.get(requested_plan_key, PLANS_INFO["STARTER"])
     chosen_code = selected_plan_meta["code"]
     chosen_name = selected_plan_meta["name"]
     chosen_price = selected_plan_meta["price"]
+    chosen_folios = selected_plan_meta.get("folios", 1200)
     remote_plan_code = selected_plan_meta.get("remote_plan", "PRO")
 
     now_caracas = get_realtime_caracas_now()
-    cycle_end = now_caracas + timedelta(days=30)
+    # Folios sin vencimiento por calendario
+    cycle_end = None
 
     tenant_co_id = None
     tenant_adm_id = None
@@ -199,12 +201,13 @@ def register(user_in: schemas.RegistroUsuario, db: Session = Depends(get_db)):
         prov_status = "fallido_conexion"
         prov_error = str(exc)
 
-    # Registrar la suscripción inicial con el plan exacto que el cliente seleccionó
+    # Registrar la suscripción inicial con el combo de Folios exacto que el cliente seleccionó
     sub_inicial = models.Suscripcion(
         usuario_id=usuario.id,
         codigo_plan=chosen_code,
         nombre_plan=chosen_name,
         monto_usd=chosen_price,
+        folios_incluidos=chosen_folios,
         metodo_pago="Registro Web",
         referencia_ultimos4="REGISTRO",
         estado="pendiente",
@@ -222,11 +225,11 @@ def register(user_in: schemas.RegistroUsuario, db: Session = Depends(get_db)):
     )
     db.add(sub_inicial)
 
-    # El acceso permanece bloqueado hasta confirmar el pago del plan elegido
+    # El acceso permanece bloqueado hasta confirmar el pago del combo de Folios elegido
     usuario.esta_bloqueado = True
-    usuario.motivo_bloqueo = f"Cuenta registrada en {chosen_name}. Completa y verifica tu pago mensual para ingresar a ZNexica POS."
+    usuario.motivo_bloqueo = f"Cuenta registrada en {chosen_name}. Completa y verifica tu pago para activar tus folios en ZNexicaPos."
 
-    # Sincronizar en AccesoMiniposApi guardando el plan elegido
+    # Sincronizar en AccesoMiniposApi guardando el plan y folios elegidos
     access_record = db.query(models.AccesoMiniposApi).filter(
         func.lower(models.AccesoMiniposApi.telefono) == phone_clean
     ).first()
@@ -235,6 +238,7 @@ def register(user_in: schemas.RegistroUsuario, db: Session = Depends(get_db)):
             telefono=phone_clean,
             acceso_concedido=False,
             plan_activo=chosen_code,
+            folios_incluidos=chosen_folios,
             esta_bloqueado=True,
             estado="pendiente",
             mensaje_bloqueo=f"Debes contar con tu {chosen_name} aprobado y activo para ingresar al sistema.",
@@ -244,6 +248,7 @@ def register(user_in: schemas.RegistroUsuario, db: Session = Depends(get_db)):
         db.add(access_record)
     else:
         access_record.plan_activo = chosen_code
+        access_record.folios_incluidos = chosen_folios
         access_record.acceso_concedido = False
         access_record.esta_bloqueado = True
         access_record.estado = "pendiente"

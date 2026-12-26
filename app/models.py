@@ -47,9 +47,10 @@ class Suscripcion(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     usuario_id = Column(Integer, ForeignKey("usuarios.id"), nullable=False)
-    codigo_plan = Column(String(50), nullable=False)  # 'FREE', 'BASIC', 'PRO'
+    codigo_plan = Column(String(50), nullable=False)  # 'STARTER', 'PRO'
     nombre_plan = Column(String(100), nullable=False)
     monto_usd = Column(Float, default=0.0)
+    folios_incluidos = Column(Integer, default=1200)
     metodo_pago = Column(String(150), nullable=False)
     referencia_ultimos4 = Column(Text, nullable=False)
     ruta_comprobante = Column(String(255), nullable=True)
@@ -82,6 +83,7 @@ class AccesoMiniposApi(Base):
     esta_bloqueado = Column(Boolean, default=False)
     estado = Column(String(50), default="activo")
     plan_activo = Column(String(50), default="ninguno")
+    folios_incluidos = Column(Integer, default=0)
     mensaje_bloqueo = Column(String(255), default="")
     fecha_expiracion = Column(DateTime, nullable=True)
     ultima_sincronizacion = Column(DateTime, default=datetime.utcnow)

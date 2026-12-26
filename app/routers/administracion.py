@@ -43,7 +43,8 @@ def update_subscription_status(
         raise HTTPException(status_code=400, detail="Estado de pago no válido.")
 
     now_caracas = get_realtime_caracas_now()
-    cycle_end = now_caracas + timedelta(days=30)
+    # Los folios no vencen por calendario (fecha_fin = None)
+    cycle_end = None
 
     sub.estado = new_status
     if new_status == "aprobado":
@@ -74,7 +75,7 @@ def update_subscription_status(
                 empresa = usuario.nombre_empresa or f"Negocio de {usuario.nombre_completo}"
                 email_admin = usuario.email or f"{usuario.telefono}@minipos-user.com"
                 raw_code = (sub.codigo_plan or "PRO").strip().upper()
-                plan_to_provision = "BASIC" if raw_code in ("BEGINNER", "BASIC", "FREE") else "PRO"
+                plan_to_provision = "BASIC" if raw_code in ("STARTER", "STARTED", "BEGINNER", "BASIC", "FREE") else "PRO"
                 try:
                     remote_resp = provision_tenant_sync(
                         company_name=empresa,
@@ -220,21 +221,21 @@ def get_all_clients(
             models.AccesoMiniposApi.telefono == c.telefono
         ).first()
 
-        plan_code = latest_sub.codigo_plan if latest_sub else "BEGINNER"
-        plan_name = latest_sub.nombre_plan if latest_sub else "Plan Beginner (Hasta 5 artículos/factura)"
+        plan_code = latest_sub.codigo_plan if latest_sub else "STARTER"
+        plan_name = latest_sub.nombre_plan if latest_sub else "Plan Starter (1.200 Folios Sin Vencimiento)"
+        folios_count = (latest_sub.folios_incluidos if (latest_sub and latest_sub.folios_incluidos) else (5000 if plan_code == "PRO" else 1200))
         sub_estado = latest_sub.estado if latest_sub else ("aprobado" if not c.esta_bloqueado else "suspendido")
         fecha_inicio = latest_sub.fecha_inicio if (latest_sub and latest_sub.fecha_inicio) else (c.creado_en or now_caracas)
         
-        # Fecha de vencimiento / corte mensual: 30 días a partir de la fecha de inicio
-        fecha_fin = latest_sub.fecha_fin if (latest_sub and latest_sub.fecha_fin) else (fecha_inicio + timedelta(days=30))
-        if latest_sub and not latest_sub.fecha_fin:
-            latest_sub.fecha_fin = fecha_fin
-            db_dirty = True
-        
-        # Calcular días restantes de licencia
-        delta = (fecha_fin.date() - now_caracas.date()).days
-        dias_restantes = max(0, delta)
-        esta_vencido = delta <= 0
+        # Los folios NO caducan por calendario (solo si se asignó fecha_fin manual)
+        fecha_fin = latest_sub.fecha_fin if (latest_sub and latest_sub.fecha_fin) else None
+        if fecha_fin:
+            delta = (fecha_fin.date() - now_caracas.date()).days
+            dias_restantes = max(0, delta)
+            esta_vencido = delta <= 0
+        else:
+            dias_restantes = 9999
+            esta_vencido = False
 
         # CORTE / SUSPENSIÓN AUTOMÁTICA DE SERVICIO SI EL CLIENTE YA SE PASÓ DE LA FECHA DE VENCIMIENTO
         if esta_vencido and sub_estado == "aprobado":
@@ -316,6 +317,7 @@ def get_all_clients(
             "motivo_bloqueo": c.motivo_bloqueo or "",
             "plan_codigo": plan_code,
             "plan_nombre": plan_name,
+            "folios_incluidos": folios_count,
             "sub_estado": sub_estado,
             "provisioning_status": prov_status,
             "provisioning_error": prov_err,
@@ -323,7 +325,7 @@ def get_all_clients(
             "badge_label": badge_label,
             "mensaje_servicio": mensaje_servicio,
             "fecha_inicio": fecha_inicio.strftime("%Y-%m-%d"),
-            "fecha_fin": fecha_fin.strftime("%Y-%m-%d"),
+            "fecha_fin": fecha_fin.strftime("%Y-%m-%d") if fecha_fin else "Sin Vencimiento",
             "dias_restantes": dias_restantes,
             "esta_vencido": esta_vencido,
             "servicio_activo": servicio_activo,
@@ -406,20 +408,20 @@ def reactivate_client_service(
     usuario.motivo_bloqueo = ""
 
     now_caracas = get_realtime_caracas_now()
-    cycle_end = now_caracas + timedelta(days=30)
+    cycle_end = None
 
-    # Si tenía suscripción, habilitar ciclo y mantener su código real de plan (BEGINNER, PRO, ULTRA)
+    # Si tenía suscripción, habilitar ciclo sin vencimiento por tiempo manteniendo su plan real (STARTER / PRO)
     latest_sub = db.query(models.Suscripcion).filter(
         models.Suscripcion.usuario_id == usuario.id
     ).order_by(models.Suscripcion.id.desc()).first()
 
-    plan_code = "BEGINNER"
+    plan_code = "STARTER"
     if latest_sub:
         latest_sub.estado = "aprobado"
         latest_sub.fecha_inicio = now_caracas
         latest_sub.fecha_fin = cycle_end
-        plan_code = (latest_sub.codigo_plan or "BEGINNER").strip().upper()
-        remote_plan_code = "BASIC" if plan_code in ("BEGINNER", "BASIC", "FREE") else "PRO"
+        plan_code = (latest_sub.codigo_plan or "STARTER").strip().upper()
+        remote_plan_code = "BASIC" if plan_code in ("STARTER", "STARTED", "BEGINNER", "BASIC", "FREE") else "PRO"
 
         # Garantizar que el cliente esté aprovisionado en la App si no lo estaba (usando AES-256-GCM en RAM)
         decrypted_pw = security.decrypt_provisioning_secret(usuario.prov_cipher)

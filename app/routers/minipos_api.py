@@ -49,27 +49,25 @@ def check_access(phone: str, db: Session = Depends(get_db)):
         fecha_fin = None
         esta_vencido = False
         if active_sub:
-            fecha_inicio = active_sub.fecha_inicio or usuario.creado_en or now_caracas
-            fecha_fin = active_sub.fecha_fin if active_sub.fecha_fin else (fecha_inicio + timedelta(days=30))
-            if not active_sub.fecha_fin:
-                active_sub.fecha_fin = fecha_fin
-            delta = (fecha_fin.date() - now_caracas.date()).days
-            esta_vencido = delta <= 0
+            fecha_fin = active_sub.fecha_fin
+            if fecha_fin:
+                delta = (fecha_fin.date() - now_caracas.date()).days
+                esta_vencido = delta <= 0
 
-            # CORTE AUTOMÁTICO INMEDIATO SI YA SE PASÓ DE LA FECHA DE VENCIMIENTO
+            # CORTE AUTOMÁTICO SOLO SI TIENE FECHA DE CORTE EXPLÍCITA Y VENCIÓ
             if esta_vencido and not usuario.esta_bloqueado:
                 usuario.esta_bloqueado = True
-                usuario.motivo_bloqueo = "Tu suscripción mensual de ZNexica POS ha vencido. Renueva tu plan (Beginner, Pro o Ultra) para continuar operando."
+                usuario.motivo_bloqueo = "Tu combo de folios en ZNexicaPos requiere renovación. Adquiere un nuevo combo para continuar operando."
                 db.query(models.SesionDispositivo).filter(
                     models.SesionDispositivo.usuario_id == usuario.id
                 ).update({"esta_activo": False})
 
-        # 2. Si el usuario está bloqueado (manualmente por admin o automáticamente por vencimiento de fecha)
+        # 2. Si el usuario está bloqueado (manualmente por admin o automáticamente por vencimiento)
         if usuario.esta_bloqueado or esta_vencido:
             estado_corte = "vencido" if esta_vencido else "suspendido"
             msg = (
                 usuario.motivo_bloqueo
-                or "Sin suscripción mensual activa o servicio suspendido. Activa tu plan (Beginner, Pro o Ultra) para habilitar el acceso."
+                or "Sin folios activos o servicio suspendido. Activa tu combo (Starter o Pro) para habilitar el acceso."
             )
             if not usuario.esta_bloqueado:
                 usuario.esta_bloqueado = True

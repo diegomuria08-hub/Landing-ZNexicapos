@@ -713,16 +713,13 @@ function formatPaymentDetails(raw) {
 
 function formatControlNumbersBadge(code) {
   const cleanCode = (code || '').toUpperCase().trim();
-  if (cleanCode === 'BEGINNER' || cleanCode === 'BASIC' || cleanCode === 'FREE' || cleanCode === 'NC_500') {
-    return '<span style="color:#475569; font-weight:800;">🥈 Rango Plata • 5 art/factura ($5/mes)</span>';
+  if (cleanCode === 'STARTER' || cleanCode === 'STARTED' || cleanCode === 'BEGINNER' || cleanCode === 'BASIC' || cleanCode === 'FREE' || cleanCode === 'NC_500' || cleanCode === 'NC_1000') {
+    return '<span style="color:#0284c7; font-weight:800;">⚡ Plan Starter • 1.200 Folios ($180)</span>';
   }
-  if (cleanCode === 'PRO' || cleanCode === 'NC_1000') {
-    return '<span style="color:#b45309; font-weight:800;">🥇 Rango Oro • 10 art/factura ($7.50/mes)</span>';
+  if (cleanCode === 'PRO' || cleanCode === 'ULTRA' || cleanCode === 'NC_2500') {
+    return '<span style="color:#7c3aed; font-weight:800;">👑 Plan Pro • 5.000 Folios ($500)</span>';
   }
-  if (cleanCode === 'ULTRA' || cleanCode === 'NC_2500') {
-    return '<span style="color:#0284c7; font-weight:800;">⚡ Rango Ultra • Sin Límites ($10/mes)</span>';
-  }
-  return `🚀 Plan ${escapeHtml(cleanCode || 'BEGINNER')}`;
+  return `⚡ Combo ${escapeHtml(cleanCode || 'STARTER')}`;
 }
 
 function renderSubscriptionsTable(subs) {
@@ -1450,9 +1447,11 @@ function renderClientsTable(clients) {
 
     const initials = (c.nombre_completo || 'CL').split(' ').map(n => n[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || 'CL';
     
-    // Badge de días restantes / vencimiento
+    // Badge de vigencia / folios sin vencimiento
     let cycleBadge = '';
-    if (c.esta_vencido) {
+    if (c.fecha_fin === 'Sin Vencimiento' || !c.fecha_fin) {
+      cycleBadge = `<span style="background: #e0f2fe; color: #0369a1; padding: 0.2rem 0.5rem; border-radius: 6px; font-weight: 700; font-size: 0.76rem; display: inline-block;">♾️ Folios Sin Vencimiento</span>`;
+    } else if (c.esta_vencido) {
       cycleBadge = `<span style="background: #fee2e2; color: #991b1b; padding: 0.2rem 0.5rem; border-radius: 6px; font-weight: 700; font-size: 0.76rem; display: inline-block;">🔴 Vencido (${c.dias_restantes} días)</span>`;
     } else if (c.dias_restantes <= 5) {
       cycleBadge = `<span style="background: #fef3c7; color: #92400e; padding: 0.2rem 0.5rem; border-radius: 6px; font-weight: 700; font-size: 0.76rem; display: inline-block;">⚠️ Vence en ${c.dias_restantes} días</span>`;

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Panel de Administración — ZNexica POS</title>
   <meta name="description" content="Panel de administración y gestión de suscripciones y pagos de ZNexica POS.">
-  <link rel="icon" type="image/png" href="/static/images/logo_icon.png">
-  <link rel="stylesheet" href="/static/css/styles.css?v=10.0">
+  <link rel="icon" type="image/jpeg" href="/static/images/logo_znexica_neon.jpg">
+  <link rel="stylesheet" href="/static/css/styles.css?v=12.0">
   <style>
     /* Estilos específicos para armonizar el dashboard en light-mode */
     .admin-header-bar {
@@ -112,9 +112,9 @@
   <header class="navbar" id="adminTopHeader">
     <div class="container navbar-inner">
       <a href="/" class="logo-brand">
-        <img src="/static/images/logo_icon.png" alt="Logo ZNexica POS" class="logo-img">
+        <img src="/static/images/logo_znexica_neon.jpg" alt="Logo ZNexicaPos" class="logo-img">
         <div class="logo-text">
-          <div>ZNexica <span>POS</span></div>
+          <div>ZNexica<span>Pos</span></div>
           <span class="logo-subtitle">Panel Administrativo</span>
         </div>
       </a>
@@ -386,10 +386,9 @@
                 </select>
 
                 <select id="subPlanFilter" class="parclgo-select" onchange="filterSubscriptions()">
-                  <option value="all">Todos los Planes Mensuales</option>
-                  <option value="BEGINNER">🥈 Plan Beginner ($5.00/mes)</option>
-                  <option value="PRO">🥇 Plan Pro ($7.50/mes)</option>
-                  <option value="ULTRA">⚡ Plan Ultra ($10.00/mes)</option>
+                  <option value="all">Todos los Combos de Folios</option>
+                  <option value="STARTER">⚡ Plan Starter — 1.200 F ($180)</option>
+                  <option value="PRO">👑 Plan Pro — 5.000 F ($500)</option>
                 </select>
               </div>
 
@@ -779,7 +778,7 @@
     </div>
   </div>
 
-  <script src="/static/js/admin.js?v=10.0"></script>
+  <script src="/static/js/admin.js?v=12.0"></script>
   <script>
     // Sobrescribir togglePmTypeFields directamente en el HTML para evitar caché agresivo
     window.togglePmTypeFields = function() {

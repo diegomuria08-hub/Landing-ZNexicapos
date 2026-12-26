@@ -649,7 +649,7 @@ async function handleClientRegisterSubmit(event) {
   }
 
   try {
-    const chosenPlanCode = (pendingPlan && pendingPlan.code) ? pendingPlan.code : 'BEGINNER';
+    const chosenPlanCode = (pendingPlan && pendingPlan.code) ? pendingPlan.code : 'STARTER';
     const res = await fetch('/api/autenticacion/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1074,11 +1074,11 @@ function formatUsdPrice(amount) {
   return Number.isInteger(num) ? `$${num}` : `$${num.toFixed(2)}`;
 }
 
-// Punto de entrada al seleccionar un plan mensual (Beginner, Pro o Ultra)
+// Punto de entrada al seleccionar un combo de Folios (Starter 1.200 F o Pro 5.000 F)
 function openCheckoutModal(planCode, planName, planPrice) {
-  const code = planCode || 'BEGINNER';
-  const name = planName || 'Plan Beginner (Hasta 5 artículos/factura)';
-  const price = Number(planPrice ?? 5);
+  const code = planCode || 'STARTER';
+  const name = planName || 'Plan Starter • 1.200 Folios (Sin Vencimiento)';
+  const price = Number(planPrice ?? 180);
   pendingPlan = { code, name, price };
 
   const session = getClientSession();
@@ -1090,9 +1090,9 @@ function openCheckoutModal(planCode, planName, planPrice) {
 }
 
 function proceedToCheckout(planCode, planName, planPrice) {
-  const code = planCode || 'BEGINNER';
-  const name = planName || 'Plan Beginner (Hasta 5 artículos/factura)';
-  const price = Number(planPrice ?? 5);
+  const code = planCode || 'STARTER';
+  const name = planName || 'Plan Starter • 1.200 Folios (Sin Vencimiento)';
+  const price = Number(planPrice ?? 180);
   currentPlanInfo = { code, name, price };
   const session = getClientSession();
 
@@ -1106,7 +1106,7 @@ function proceedToCheckout(planCode, planName, planPrice) {
   const warnPhoneDisp = document.getElementById('warnPhoneDisplay');
 
   if (title) title.textContent = name;
-  if (priceDisplay) priceDisplay.textContent = `${formatUsdPrice(price)}/mes`;
+  if (priceDisplay) priceDisplay.textContent = `${formatUsdPrice(price)} USD`;
   if (statusBadge) {
     statusBadge.textContent = 'Pendiente de Pago';
     statusBadge.classList.remove('status-active');
@@ -1167,7 +1167,7 @@ async function handlePaymentSubmit(event) {
     return;
   }
 
-  const planCode = document.getElementById('selectedPlanCode')?.value || currentPlanInfo.code || 'BEGINNER';
+  const planCode = document.getElementById('selectedPlanCode')?.value || currentPlanInfo.code || 'STARTER';
 
   const select = document.getElementById('paymentMethodSelect');
   const methodId = parseInt(select ? select.value : 0);
@@ -1260,20 +1260,20 @@ async function handlePaymentSubmit(event) {
 
     const cleanSellerPhone = getAdminWhatsAppNumber();
 
-    const planTitle = data.nombre_plan || currentPlanInfo.name || 'Plan Beginner (Hasta 5 artículos/factura)';
-    const planAmount = Number(data.monto_usd ?? currentPlanInfo.price ?? 5).toFixed(2);
+    const planTitle = data.nombre_plan || currentPlanInfo.name || 'Plan Starter • 1.200 Folios (Sin Vencimiento)';
+    const planAmount = Number(data.monto_usd ?? currentPlanInfo.price ?? 180).toFixed(2);
 
     const waMsg = encodeURIComponent(
-      `🔔 *NUEVO PAGO DE SUSCRIPCIÓN — ZNexica POS*\n\n` +
-      `¡Hola equipo administrativo! Acabo de registrar el pago de mi suscripción mensual (Web + App Móvil APK) y ya subí mi comprobante a la plataforma.\n\n` +
+      `🔔 *NUEVA COMPRA DE FOLIOS — ZNexicaPos*\n\n` +
+      `¡Hola equipo administrativo! Acabo de registrar el pago de mi combo de Folios (Números de Control sin vencimiento + Web & App Móvil) y ya subí mi comprobante.\n\n` +
       `👤 *Cliente:* ${fullName}\n` +
       `🏢 *Empresa:* ${companyName || 'Mi Negocio'}\n` +
       `📱 *Teléfono / Usuario:* ${phone}\n` +
-      `🚀 *Plan Elegido:* ${planTitle}\n` +
-      `💰 *Monto Mensual:* $${planAmount} USD\n` +
+      `🚀 *Combo Elegido:* ${planTitle}\n` +
+      `💰 *Inversión:* $${planAmount} USD\n` +
       `💳 *Método:* ${paymentMethodText}\n` +
       `🔢 *Referencia:* ${referenceLast4}\n\n` +
-      `⏳ *Por favor revisen el comprobante en el Panel Administrativo para verificar y activar mi acceso a la App.*`
+      `⏳ *Por favor revisen el comprobante en el Panel Administrativo para acreditar mis Folios y activar mi acceso.*`
     );
     const waUrl = `https://wa.me/${cleanSellerPhone}?text=${waMsg}`;
 
@@ -1286,7 +1286,7 @@ async function handlePaymentSubmit(event) {
       payForm.style.display = 'none';
       waLinkBtn.href = waUrl;
       if (successMsgEl) {
-        successMsgEl.innerHTML = `Tu comprobante para el <strong>${planTitle} ($${planAmount} USD/mes)</strong> ya está registrado.<br>Pulsa el botón verde para avisar por WhatsApp al administrador y que active tu cuenta.`;
+        successMsgEl.innerHTML = `Tu comprobante para <strong>${planTitle} ($${planAmount} USD)</strong> ya está registrado.<br>Pulsa el botón verde para avisar por WhatsApp al administrador y activar tus Folios sin vencimiento.`;
       }
       successBox.style.display = 'block';
     } else {

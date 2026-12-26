@@ -22,72 +22,89 @@ router = APIRouter(prefix="/api/suscripciones", tags=["Suscripciones y Pagos"])
 UPLOAD_DIR = "static/uploads"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-# Catálogo Oficial ZNexica POS — Planes de Suscripción Mensual (Web + APK App Móvil)
+# Catálogo Oficial ZNexicaPos — Combos de Folios (Números de Control que NO caducan)
+# El calendario no factura. Tú sí. Cada folio permanece disponible hasta que TÚ lo facturas.
 PLANS_INFO = {
-    "BEGINNER": {
-        "name": "Plan Beginner (Hasta 5 artículos/factura)",
-        "price": 5.0,
+    "STARTER": {
+        "name": "Plan Starter (1.200 Folios Sin Vencimiento)",
+        "price": 180.0,
         "has_web": True,
-        "code": "BEGINNER",
+        "code": "STARTER",
         "remote_plan": "BASIC",
-        "max_items": 5,
+        "folios": 1200,
     },
     "PRO": {
-        "name": "Plan Pro (Hasta 10 artículos/factura)",
-        "price": 7.5,
+        "name": "Plan Pro (5.000 Folios Sin Vencimiento)",
+        "price": 500.0,
         "has_web": True,
         "code": "PRO",
         "remote_plan": "PRO",
-        "max_items": 10,
+        "folios": 5000,
     },
-    "ULTRA": {
-        "name": "Plan Ultra (Artículos y Funciones Sin Límites)",
-        "price": 10.0,
+    # Compatibilidad hacia atrás
+    "STARTED": {
+        "name": "Plan Starter (1.200 Folios Sin Vencimiento)",
+        "price": 180.0,
         "has_web": True,
-        "code": "ULTRA",
-        "remote_plan": "PRO",
-        "max_items": None,
-    },
-    # Compatibilidad con códigos previos
-    "BASIC": {
-        "name": "Plan Beginner (Hasta 5 artículos/factura)",
-        "price": 5.0,
-        "has_web": True,
-        "code": "BEGINNER",
+        "code": "STARTER",
         "remote_plan": "BASIC",
-        "max_items": 5,
+        "folios": 1200,
+    },
+    "BEGINNER": {
+        "name": "Plan Starter (1.200 Folios Sin Vencimiento)",
+        "price": 180.0,
+        "has_web": True,
+        "code": "STARTER",
+        "remote_plan": "BASIC",
+        "folios": 1200,
+    },
+    "BASIC": {
+        "name": "Plan Starter (1.200 Folios Sin Vencimiento)",
+        "price": 180.0,
+        "has_web": True,
+        "code": "STARTER",
+        "remote_plan": "BASIC",
+        "folios": 1200,
     },
     "FREE": {
-        "name": "Plan Beginner (Hasta 5 artículos/factura)",
-        "price": 5.0,
+        "name": "Plan Starter (1.200 Folios Sin Vencimiento)",
+        "price": 180.0,
         "has_web": True,
-        "code": "BEGINNER",
+        "code": "STARTER",
         "remote_plan": "BASIC",
-        "max_items": 5,
+        "folios": 1200,
     },
-    "NC_500": {
-        "name": "Plan Beginner (Hasta 5 artículos/factura)",
-        "price": 5.0,
-        "has_web": True,
-        "code": "BEGINNER",
-        "remote_plan": "BASIC",
-        "max_items": 5,
-    },
-    "NC_1000": {
-        "name": "Plan Pro (Hasta 10 artículos/factura)",
-        "price": 7.5,
+    "ULTRA": {
+        "name": "Plan Pro (5.000 Folios Sin Vencimiento)",
+        "price": 500.0,
         "has_web": True,
         "code": "PRO",
         "remote_plan": "PRO",
-        "max_items": 10,
+        "folios": 5000,
+    },
+    "NC_500": {
+        "name": "Plan Starter (1.200 Folios Sin Vencimiento)",
+        "price": 180.0,
+        "has_web": True,
+        "code": "STARTER",
+        "remote_plan": "BASIC",
+        "folios": 1200,
+    },
+    "NC_1000": {
+        "name": "Plan Starter (1.200 Folios Sin Vencimiento)",
+        "price": 180.0,
+        "has_web": True,
+        "code": "STARTER",
+        "remote_plan": "BASIC",
+        "folios": 1200,
     },
     "NC_2500": {
-        "name": "Plan Ultra (Artículos y Funciones Sin Límites)",
-        "price": 10.0,
+        "name": "Plan Pro (5.000 Folios Sin Vencimiento)",
+        "price": 500.0,
         "has_web": True,
-        "code": "ULTRA",
+        "code": "PRO",
         "remote_plan": "PRO",
-        "max_items": None,
+        "folios": 5000,
     },
 }
 
@@ -214,11 +231,13 @@ async def submit_payment(
             shutil.copyfileobj(proof_file.file, buffer)
         saved_file_path = f"/static/uploads/{unique_filename}"
 
-    # Todo plan mensual requiere verificación de pago y aprobación antes de habilitar acceso
+    # Todo combo de folios requiere verificación de pago y aprobación antes de habilitar acceso
     initial_status = "pendiente"
 
     realtime_now = get_realtime_caracas_now()
-    cycle_end = realtime_now + timedelta(days=30)
+    # Los folios no vencen por calendario
+    cycle_end = None
+    folios_count = plan_meta.get("folios", 1200)
 
     # Si el usuario acaba de registrarse y tiene una solicitud preliminar "REGISTRO" pendiente,
     # la actualizamos con el plan exacto que escogió y su comprobante real para no duplicar filas.
@@ -232,6 +251,7 @@ async def submit_payment(
         suscripcion.codigo_plan = official_code
         suscripcion.nombre_plan = plan_meta["name"]
         suscripcion.monto_usd = plan_meta["price"]
+        suscripcion.folios_incluidos = folios_count
         suscripcion.metodo_pago = selected_payment_method.titulo
         suscripcion.referencia_ultimos4 = payment_reference
         if saved_file_path:
@@ -247,6 +267,7 @@ async def submit_payment(
             codigo_plan=official_code,
             nombre_plan=plan_meta["name"],
             monto_usd=plan_meta["price"],
+            folios_incluidos=folios_count,
             metodo_pago=selected_payment_method.titulo,
             referencia_ultimos4=payment_reference,
             ruta_comprobante=saved_file_path,
@@ -303,6 +324,7 @@ async def submit_payment(
             telefono=current_user.telefono,
             acceso_concedido=(initial_status == "aprobado"),
             plan_activo=official_code,
+            folios_incluidos=folios_count,
             esta_bloqueado=(initial_status != "aprobado"),
             estado="activo" if initial_status == "aprobado" else "pendiente",
             mensaje_bloqueo="" if initial_status == "aprobado" else f"Tu pago para el {plan_meta['name']} está pendiente de verificación por el administrador.",
@@ -312,6 +334,7 @@ async def submit_payment(
         db.add(access_record)
     else:
         access_record.plan_activo = official_code
+        access_record.folios_incluidos = folios_count
         if initial_status == "aprobado":
             access_record.acceso_concedido = True
             access_record.esta_bloqueado = False
