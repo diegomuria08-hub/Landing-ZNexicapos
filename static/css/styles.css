@@ -5767,3 +5767,152 @@ body.znx-neon-body .app-credential-warning-banner {
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+
+/* ==========================================================================
+   PANTALLA DE CARGA GLOBAL NEÓN + OPTIMIZACIÓN DE RENDIMIENTO (60FPS)
+   ========================================================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body.znx-neon-body {
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Tacto instantáneo en botones y controles */
+button,
+a,
+.tab-btn,
+.btn-primary,
+.btn-secondary,
+.btn-select-plan,
+.view-switch-btn,
+.showcase-nav-btn,
+.faq-question {
+  touch-action: manipulation;
+  transition-duration: 0.16s !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+button:active,
+.btn-primary:active,
+.btn-secondary:active,
+.btn-select-plan:active,
+.tab-btn:active {
+  transform: scale(0.97) !important;
+}
+
+/* Content-visibility para acelerar renderizado inicial y scroll */
+.pain-section,
+.showcase-section,
+.sectors-section,
+.differentiators-section,
+.plans-section,
+.faq-section,
+.cta-banner,
+.footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}
+
+/* Aceleración GPU en tarjetas */
+.pain-card,
+.diff-neon-card,
+.plan-card,
+.mockup-display-card,
+.sector-pill {
+  transform: translateZ(0);
+}
+
+/* En móvil: evitar blur pesado para garantizar scroll a 60fps */
+@media (max-width: 767px) {
+  .hero-neon-orb {
+    filter: none !important;
+    opacity: 0.55;
+  }
+  body.znx-neon-body .navbar {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(3, 7, 18, 0.96);
+  }
+}
+
+/* Overlay Global de Carga Neón */
+.znx-global-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3, 7, 18, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.16s ease, visibility 0.16s ease;
+}
+
+.znx-global-loader.active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+}
+
+.znx-loader-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.95rem;
+  padding: 1.5rem 2rem;
+  border-radius: 20px;
+  background: #0a101d;
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  box-shadow: 0 18px 48px rgba(0, 229, 255, 0.22);
+}
+
+.znx-loader-ring {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.znx-loader-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid rgba(0, 229, 255, 0.16);
+  border-top-color: #00e5ff;
+  border-right-color: #0284c7;
+  animation: znxSpinFast 0.65s linear infinite;
+}
+
+.znx-loader-logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.znx-loader-text {
+  color: #e2e8f0;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+
+@keyframes znxSpinFast {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -13,7 +13,43 @@ document.addEventListener('DOMContentLoaded', () => {
   initRevealAnimations();
   initNavbarScroll();
   loadAvailablePaymentMethods();
+  schedulePreloadShowcaseImages();
 });
+
+/* ==========================================================================
+   0. PANTALLA DE CARGA GLOBAL NEÓN & PRELOAD DE RENDIMIENTO
+   ========================================================================== */
+function showZnxLoader(message = 'Procesando...') {
+  const loader = document.getElementById('znxGlobalLoader');
+  const txt = document.getElementById('znxLoaderText');
+  if (txt) txt.textContent = message;
+  if (loader) {
+    loader.classList.add('active');
+    loader.setAttribute('aria-hidden', 'false');
+  }
+}
+
+function hideZnxLoader() {
+  const loader = document.getElementById('znxGlobalLoader');
+  if (loader) {
+    loader.classList.remove('active');
+    loader.setAttribute('aria-hidden', 'true');
+  }
+}
+
+function schedulePreloadShowcaseImages() {
+  const runPreload = () => {
+    Object.values(TAB_DATA).forEach(item => {
+      if (item.img) { const i1 = new Image(); i1.src = item.img; }
+      if (item.mobileImg && item.mobileImg !== item.img) { const i2 = new Image(); i2.src = item.mobileImg; }
+    });
+  };
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(runPreload, { timeout: 2000 });
+  } else {
+    setTimeout(runPreload, 900);
+  }
+}
 
 /* ==========================================================================
    1. MOBILE HAMBURGER MENU
@@ -257,7 +293,7 @@ function renderShowcase(targetKey) {
   buttons.forEach(b => {
     if (b.getAttribute('data-target') === targetKey) {
       b.classList.add('active');
-      b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      b.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' });
     } else {
       b.classList.remove('active');
     }
@@ -277,7 +313,7 @@ function renderShowcase(targetKey) {
   // Seleccionar imagen adecuada según modo dispositivo
   const targetImgSrc = (showcaseDeviceMode === 'mobile' && data.mobileImg) ? data.mobileImg : data.img;
 
-  // Animación fluida de imagen
+  // Transición ultrarrápida de imagen
   if (displayImg) {
     displayImg.classList.add('fade-out');
     displayImg.classList.remove('fade-in');
@@ -287,7 +323,7 @@ function renderShowcase(targetKey) {
       displayImg.alt = data.title;
       displayImg.classList.remove('fade-out');
       displayImg.classList.add('fade-in');
-    }, 180);
+    }, 35);
   }
 
   if (displayTag) displayTag.textContent = data.tag;
@@ -478,10 +514,10 @@ function initRevealAnimations() {
 
   if (revealElements.length === 0) return;
 
-  // Fallback de seguridad: visibilidad garantizada al 100% pase lo que pase
+  // Fallback de seguridad rápido: visibilidad garantizada
   setTimeout(() => {
     document.querySelectorAll('.reveal:not(.visible)').forEach(el => el.classList.add('visible'));
-  }, 800);
+  }, 320);
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
@@ -491,8 +527,8 @@ function initRevealAnimations() {
       }
     });
   }, {
-    threshold: 0.1,
-    rootMargin: '0px 0px -50px 0px'
+    threshold: 0.04,
+    rootMargin: '0px 0px -15px 0px'
   });
 
   revealElements.forEach(el => observer.observe(el));
@@ -648,6 +684,7 @@ async function handleClientRegisterSubmit(event) {
     return;
   }
 
+  showZnxLoader('Creando tu cuenta segura...');
   try {
     const chosenPlanCode = (pendingPlan && pendingPlan.code) ? pendingPlan.code : 'STARTER';
     const res = await fetch('/api/autenticacion/register', {
@@ -693,6 +730,8 @@ async function handleClientRegisterSubmit(event) {
       errBox.textContent = 'Error de conexión con el servidor. Intenta de nuevo.';
       errBox.style.display = 'block';
     }
+  } finally {
+    hideZnxLoader();
   }
 }
 
@@ -711,6 +750,7 @@ async function handleClientLoginSubmit(event) {
     return;
   }
 
+  showZnxLoader('Validando tu acceso...');
   try {
     const res = await fetch('/api/autenticacion/login', {
       method: 'POST',
@@ -749,6 +789,8 @@ async function handleClientLoginSubmit(event) {
       errBox.textContent = 'Error de conexión con el servidor. Intenta de nuevo.';
       errBox.style.display = 'block';
     }
+  } finally {
+    hideZnxLoader();
   }
 }
 
@@ -1081,12 +1123,16 @@ function openCheckoutModal(planCode, planName, planPrice) {
   const price = Number(planPrice ?? 180);
   pendingPlan = { code, name, price };
 
-  const session = getClientSession();
-  if (!session) {
-    openClientAuthModal();
-  } else {
-    proceedToCheckout(code, name, price);
-  }
+  showZnxLoader('Preparando tu combo de folios...');
+  setTimeout(() => {
+    hideZnxLoader();
+    const session = getClientSession();
+    if (!session) {
+      openClientAuthModal();
+    } else {
+      proceedToCheckout(code, name, price);
+    }
+  }, 200);
 }
 
 function proceedToCheckout(planCode, planName, planPrice) {
@@ -1241,6 +1287,7 @@ async function handlePaymentSubmit(event) {
     submitBtn.disabled = true;
     submitBtn.innerHTML = '⏳ Registrando pago...';
   }
+  showZnxLoader('Registrando tu comprobante de pago...');
 
   try {
     const res = await fetch('/api/suscripciones/submit', {
@@ -1303,6 +1350,7 @@ async function handlePaymentSubmit(event) {
     console.error(err);
     alert('Error de conexión con el servidor al procesar el lote de Números de Control.');
   } finally {
+    hideZnxLoader();
     if (submitBtn) {
       submitBtn.disabled = false;
       submitBtn.innerHTML = originalBtnText;
