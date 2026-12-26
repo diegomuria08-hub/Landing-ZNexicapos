@@ -296,7 +296,7 @@ def get_all_clients(
             "badge_label": badge_label,
             "mensaje_servicio": mensaje_servicio,
             "fecha_inicio": fecha_inicio.strftime("%Y-%m-%d"),
-            "fecha_fin": fecha_fin.strftime("%Y-%m-%d") if fecha_fin else "Sin Vencimiento",
+            "fecha_fin": "Sin Vencimiento",
             "dias_restantes": dias_restantes,
             "esta_vencido": esta_vencido,
             "servicio_activo": servicio_activo,
