@@ -58,6 +58,12 @@ def enforce_expired_services_in_db():
             ).order_by(models.Suscripcion.id.desc()).first()
 
             if not latest_sub:
+                # Si el historial de pagos fue vaciado manualmente, no recrear fila pendiente ni apagar acceso
+                access_rec_existing = db.query(models.AccesoMiniposApi).filter(
+                    models.AccesoMiniposApi.telefono == c.telefono
+                ).first()
+                if access_rec_existing and access_rec_existing.acceso_concedido:
+                    continue
                 fecha_inicio = c.creado_en or now_caracas
                 latest_sub = models.Suscripcion(
                     usuario_id=c.id,
@@ -128,7 +134,7 @@ def enforce_expired_services_in_db():
             access_rec = db.query(models.AccesoMiniposApi).filter(
                 models.AccesoMiniposApi.telefono == c.telefono
             ).first()
-            if access_rec and (access_rec.folios_incluidos or 0) != total_folios_aprobados:
+            if access_rec and total_folios_aprobados > 0 and (access_rec.folios_incluidos or 0) < total_folios_aprobados:
                 access_rec.folios_incluidos = total_folios_aprobados
                 access_rec.fecha_expiracion = None
                 access_rec.ultima_sincronizacion = now_caracas

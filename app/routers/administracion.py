@@ -230,10 +230,10 @@ def get_all_clients(
             models.AccesoMiniposApi.telefono == c.telefono
         ).first()
 
-        plan_code = latest_sub.codigo_plan if latest_sub else "STARTER"
-        plan_name = latest_sub.nombre_plan if latest_sub else "Plan Starter (1.200 Folios Sin Vencimiento)"
-        folios_count = (latest_sub.folios_incluidos if (latest_sub and latest_sub.folios_incluidos) else (5000 if plan_code == "PRO" else 1200))
-        sub_estado = latest_sub.estado if latest_sub else ("aprobado" if not c.esta_bloqueado else "suspendido")
+        plan_code = latest_sub.codigo_plan if latest_sub else (access_rec.plan_activo if (access_rec and access_rec.plan_activo and access_rec.plan_activo != "ninguno") else "STARTER")
+        plan_name = latest_sub.nombre_plan if latest_sub else (f"Plan {plan_code} (Historial limpiado)" if access_rec else "Plan Starter (1.200 Folios Sin Vencimiento)")
+        folios_count = (latest_sub.folios_incluidos if (latest_sub and latest_sub.folios_incluidos) else ((access_rec.folios_incluidos if access_rec and access_rec.folios_incluidos else (5000 if plan_code == "PRO" else 1200))))
+        sub_estado = latest_sub.estado if latest_sub else ("aprobado" if (not c.esta_bloqueado and access_rec and access_rec.acceso_concedido) else ("aprobado" if not c.esta_bloqueado else "suspendido"))
         fecha_inicio = latest_sub.fecha_inicio if (latest_sub and latest_sub.fecha_inicio) else (c.creado_en or now_caracas)
         
         # Modelo por Lotes de Folios: no hay vencimiento por calendario ni corte automático.
@@ -243,12 +243,21 @@ def get_all_clients(
         ).all()
         lotes_aprobados_count = len(approved_subs)
         total_folios_comprados = sum((s.folios_incluidos or 0) for s in approved_subs)
+        if total_folios_comprados == 0 and access_rec and access_rec.folios_incluidos:
+            total_folios_comprados = access_rec.folios_incluidos
         folios_count = total_folios_comprados if total_folios_comprados > 0 else folios_count
         dias_restantes = 9999
         esta_vencido = False
 
-        prov_status = latest_sub.tenant_provisioning_status if latest_sub else "pendiente"
-        prov_err = (latest_sub.tenant_error_detail or "") if latest_sub else ""
+        if latest_sub:
+            prov_status = latest_sub.tenant_provisioning_status
+            prov_err = latest_sub.tenant_error_detail or ""
+        elif access_rec and access_rec.acceso_concedido:
+            prov_status = "exitoso"
+            prov_err = ""
+        else:
+            prov_status = "pendiente"
+            prov_err = ""
 
         # Determinación transparente del estado del cliente (solo verificación de lotes y renovación):
         if sub_estado == "pendiente" and lotes_aprobados_count == 0:
@@ -548,9 +557,42 @@ def purge_all_subscriptions(
     db: Session = Depends(get_db),
     admin_user: models.Usuario = Depends(security.require_admin)
 ):
-    """Purgar TODOS los registros de pago/suscripción."""
+    """Purgar TODOS los registros de pago/suscripción del historial SIN apagar el servicio ni borrar folios de clientes activos."""
     all_subs = db.query(models.Suscripcion).all()
     deleted_count = len(all_subs)
+
+    # Respaldar folios acumulados y estado activo en AccesoMiniposApi antes de vaciar la vista del historial
+    clientes = db.query(models.Usuario).filter(models.Usuario.rol == "cliente").all()
+    now_caracas = get_realtime_caracas_now()
+    for c in clientes:
+        approved_for_c = [s for s in all_subs if s.usuario_id == c.id and s.estado == "aprobado"]
+        if approved_for_c:
+            total_c_folios = sum((s.folios_incluidos or 0) for s in approved_for_c)
+            last_plan = approved_for_c[-1].codigo_plan or "STARTER"
+            access_rec = db.query(models.AccesoMiniposApi).filter(
+                models.AccesoMiniposApi.telefono == c.telefono
+            ).first()
+            if not access_rec:
+                access_rec = models.AccesoMiniposApi(
+                    telefono=c.telefono,
+                    acceso_concedido=not bool(c.esta_bloqueado),
+                    esta_bloqueado=bool(c.esta_bloqueado),
+                    estado="suspendido" if c.esta_bloqueado else "activo",
+                    plan_activo=last_plan,
+                    folios_incluidos=total_c_folios,
+                    mensaje_bloqueo=c.motivo_bloqueo or "",
+                    fecha_expiracion=None,
+                    ultima_sincronizacion=now_caracas
+                )
+                db.add(access_rec)
+            else:
+                access_rec.folios_incluidos = max(access_rec.folios_incluidos or 0, total_c_folios)
+                if not c.esta_bloqueado:
+                    access_rec.acceso_concedido = True
+                    access_rec.esta_bloqueado = False
+                    access_rec.estado = "activo"
+                    access_rec.plan_activo = last_plan
+                access_rec.ultima_sincronizacion = now_caracas
 
     for s in all_subs:
         if s.ruta_comprobante:
@@ -564,7 +606,7 @@ def purge_all_subscriptions(
     db.query(models.Suscripcion).delete(synchronize_session=False)
     db.commit()
     return {
-        "message": f"Se eliminaron exitosamente los {deleted_count} registros de pagos del historial.",
+        "message": f"Historial limpiado ({deleted_count} comprobantes eliminados). Los clientes activos conservan su acceso y folios intactos.",
         "deleted_count": deleted_count
     }
 
@@ -622,31 +664,23 @@ def delete_subscription(
             except Exception:
                 pass
 
-    db.delete(sub)
-    db.flush()
-
-    # Verificar si el cliente aún posee otra suscripción aprobada
+    # Antes de borrar el registro del historial, si ya estaba aprobado conservamos sus folios en AccesoMiniposApi
+    # y NUNCA apagamos el servicio por limpiar el historial.
     usuario = db.query(models.Usuario).filter(models.Usuario.id == target_user_id, models.Usuario.rol == "cliente").first()
-    if usuario:
-        remaining_approved = db.query(models.Suscripcion).filter(
-            models.Suscripcion.usuario_id == usuario.id,
-            models.Suscripcion.estado == "aprobado"
+    if usuario and sub.estado == "aprobado":
+        access_rec = db.query(models.AccesoMiniposApi).filter(
+            models.AccesoMiniposApi.telefono == usuario.telefono
         ).first()
-        if not remaining_approved:
-            usuario.esta_bloqueado = True
-            usuario.motivo_bloqueo = "Sin lote de Números de Control activo."
-            access_rec = db.query(models.AccesoMiniposApi).filter(
-                models.AccesoMiniposApi.telefono == usuario.telefono
-            ).first()
-            if access_rec:
-                access_rec.acceso_concedido = False
-                access_rec.esta_bloqueado = True
-                access_rec.estado = "pendiente"
-                access_rec.plan_activo = "ninguno"
-                access_rec.mensaje_bloqueo = "Sin lote de Números de Control activo."
+        if access_rec:
+            access_rec.folios_incluidos = max(access_rec.folios_incluidos or 0, sub.folios_incluidos or 0)
+            if not usuario.esta_bloqueado:
+                access_rec.acceso_concedido = True
+                access_rec.esta_bloqueado = False
+                access_rec.estado = "activo"
 
+    db.delete(sub)
     db.commit()
-    return {"message": f"Registro de pago #{sub_id} eliminado exitosamente."}
+    return {"message": f"Comprobante #{sub_id} eliminado del historial sin afectar el servicio del cliente."}
 
 
 # ────────────────────────────────────────────────────

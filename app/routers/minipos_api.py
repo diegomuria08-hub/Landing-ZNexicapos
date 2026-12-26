@@ -88,13 +88,14 @@ def check_access(phone: str, db: Session = Depends(get_db)):
                 return new_rec
 
         # 3. La app es gratuita y no se corta por fecha: acceso concedido mientras no esté bloqueado por admin
-        plan_code_resp = active_sub.codigo_plan if active_sub else "FREE"
+        effective_folios = max(total_folios, (record.folios_incluidos or 0) if record else 0)
+        plan_code_resp = active_sub.codigo_plan if active_sub else ((record.plan_activo if record and record.plan_activo and record.plan_activo != "ninguno" else "FREE"))
         if record:
             record.acceso_concedido = True
             record.esta_bloqueado = False
             record.estado = "activo"
             record.plan_activo = plan_code_resp
-            record.folios_incluidos = total_folios
+            record.folios_incluidos = effective_folios
             record.mensaje_bloqueo = ""
             record.fecha_expiracion = None
             record.ultima_sincronizacion = now_caracas
@@ -108,7 +109,7 @@ def check_access(phone: str, db: Session = Depends(get_db)):
                 esta_bloqueado=False,
                 estado="activo",
                 plan_activo=plan_code_resp,
-                folios_incluidos=total_folios,
+                folios_incluidos=effective_folios,
                 mensaje_bloqueo="",
                 fecha_expiracion=None,
                 ultima_sincronizacion=now_caracas
