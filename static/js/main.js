@@ -511,13 +511,18 @@ function initScrollSpy() {
    ========================================================================== */
 function initRevealAnimations() {
   const revealElements = document.querySelectorAll('.reveal');
+  const staggerGroups = document.querySelectorAll('.pain-grid, .trust-grid, .sectors-grid, .diff-neon-grid, .plans-grid-2, .faq-list');
 
-  if (revealElements.length === 0) return;
+  staggerGroups.forEach(group => {
+    const children = Array.from(group.children);
+    children.forEach((child, idx) => {
+      child.classList.add('znx-stagger-item');
+      child.style.transitionDelay = `${Math.min(idx * 75, 450)}ms`;
+    });
+  });
 
-  // Fallback de seguridad rápido: visibilidad garantizada
-  setTimeout(() => {
-    document.querySelectorAll('.reveal:not(.visible)').forEach(el => el.classList.add('visible'));
-  }, 320);
+  const targets = document.querySelectorAll('.reveal, .znx-stagger-item');
+  if (targets.length === 0) return;
 
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
@@ -527,11 +532,11 @@ function initRevealAnimations() {
       }
     });
   }, {
-    threshold: 0.04,
-    rootMargin: '0px 0px -15px 0px'
+    threshold: 0.08,
+    rootMargin: '0px 0px -40px 0px'
   });
 
-  revealElements.forEach(el => observer.observe(el));
+  targets.forEach(el => observer.observe(el));
 }
 
 /* ==========================================================================

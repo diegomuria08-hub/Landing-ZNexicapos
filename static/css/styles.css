@@ -6572,3 +6572,102 @@ body.znx-neon-body .screenshot-lightbox-card {
     width: auto;
   }
 }
+
+
+/* ==========================================================================
+   FIX TOTAL FONDOS BLANCOS (.pricing-section, .feature-bullet-item, .faq)
+   + ANIMACIONES DE ARMADO PROFESIONAL AL SCROLLEAR (v15.0)
+   ========================================================================== */
+
+/* 1. Arreglo de la sección de Planes (.pricing-section estaba blanca) */
+body.znx-neon-body .pricing-section {
+  background: radial-gradient(circle at 50% 15%, rgba(0, 119, 255, 0.14) 0%, #01030a 70%) !important;
+  padding: 3.5rem 0;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.22);
+  content-visibility: visible !important;
+}
+
+/* Badge Starter sólido para que no se corte con el borde */
+body.znx-neon-body .plan-badge.badge-neon-starter {
+  background: #0f172a !important;
+  color: #f8fafc !important;
+  border: 1.5px solid #cbd5e1 !important;
+  box-shadow: 0 4px 16px rgba(226, 232, 240, 0.22);
+}
+
+/* 2. Arreglo de las 4 cajitas de beneficios (.feature-bullet-item) */
+body.znx-neon-body .feature-bullet-item {
+  background: rgba(5, 11, 24, 0.94) !important;
+  border: 1px solid rgba(0, 240, 255, 0.28) !important;
+  color: #f1f5f9 !important;
+  border-radius: 12px;
+  padding: 0.78rem 0.95rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+body.znx-neon-body .feature-bullet-item:hover {
+  border-color: #00f0ff !important;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.2);
+}
+
+/* 3. Garantizar FAQ y todas las secciones oscuras */
+body.znx-neon-body .faq-section {
+  background: #020612 !important;
+  padding: 3.5rem 0;
+}
+
+body.znx-neon-body .faq-item {
+  background: #050b18 !important;
+  border: 1px solid rgba(0, 240, 255, 0.24) !important;
+}
+
+body.znx-neon-body .faq-question {
+  color: #f8fafc !important;
+}
+
+body.znx-neon-body .faq-answer,
+body.znx-neon-body .faq-answer p {
+  color: #cbd5e1 !important;
+}
+
+/* 4. Animaciones cinematográficas al hacer scroll (se arman al entrar en pantalla) */
+.pain-section,
+.showcase-section,
+.sectors-section,
+.differentiators-section,
+.pricing-section,
+.faq-section,
+.cta-banner,
+.footer {
+  content-visibility: visible !important;
+}
+
+html.js-ready .reveal {
+  opacity: 0;
+  transform: translateY(34px) scale(0.98);
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  will-change: opacity, transform;
+}
+
+html.js-ready .reveal.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+html.js-ready .znx-stagger-item {
+  opacity: 0;
+  transform: translateY(28px) scale(0.95);
+  transition:
+    opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.2s ease,
+    box-shadow 0.2s ease !important;
+  will-change: opacity, transform;
+}
+
+html.js-ready .znx-stagger-item.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
