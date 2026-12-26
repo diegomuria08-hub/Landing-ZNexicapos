@@ -7076,3 +7076,211 @@ body.admin-neon-body .badge-aprobado {
   color: #00f0ff !important;
   border: 1px solid rgba(0, 240, 255, 0.45) !important;
 }
+
+
+/* ==========================================================================
+   V18.0: PANEL ADMIN (.parclgo-*) — PALETA COHERENTE NO-BLANCA (PLATA ICE / CIAN / AZUL)
+   Cero fondos blancos, cero hovers blancos, legible 100% en Móvil, Tablet y PC
+   ========================================================================== */
+
+body.admin-neon-body {
+  --admin-text-main: #bae6fd;      /* Azul glacial claro (legible, no blanco puro) */
+  --admin-text-silver: #cbd5e1;    /* Plata metálico suave */
+  --admin-text-cyan: #22d3ee;      /* Cian neón suave para datos clave */
+  --admin-text-muted: #7dd3fc;     /* Azul cielo suave para etiquetas */
+  --admin-surface: #050b18;
+  --admin-surface-alt: #081226;
+}
+
+/* Sidebar & Links (.parclgo-nav-link) */
+body.admin-neon-body .parclgo-nav-link {
+  color: var(--admin-text-silver) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+}
+
+body.admin-neon-body .parclgo-nav-link:hover {
+  background: rgba(0, 229, 255, 0.1) !important;
+  color: var(--admin-text-cyan) !important;
+  border-color: rgba(0, 229, 255, 0.25) !important;
+}
+
+body.admin-neon-body .parclgo-nav-link.active {
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.18) 0%, rgba(0, 119, 255, 0.22) 100%) !important;
+  color: #38f6ff !important;
+  border: 1px solid rgba(0, 229, 255, 0.48) !important;
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.18);
+}
+
+body.admin-neon-body .parclgo-sidebar-promo {
+  background: linear-gradient(155deg, #07142b 0%, #030816 100%) !important;
+  border: 1px solid rgba(0, 229, 255, 0.35) !important;
+  color: var(--admin-text-main) !important;
+}
+
+body.admin-neon-body .parclgo-promo-title {
+  color: var(--admin-text-cyan) !important;
+}
+
+body.admin-neon-body .parclgo-promo-desc {
+  color: var(--admin-text-silver) !important;
+}
+
+/* Mobile Nav Admin (.parclgo-mobile-nav) */
+body.admin-neon-body .parclgo-mobile-nav {
+  background: #030816 !important;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.22) !important;
+  padding: 0.55rem 0.75rem !important;
+}
+
+body.admin-neon-body .parclgo-mobile-nav-btn {
+  background: #050b18 !important;
+  color: var(--admin-text-silver) !important;
+  border: 1px solid rgba(0, 229, 255, 0.25) !important;
+}
+
+body.admin-neon-body .parclgo-mobile-nav-btn.active {
+  background: linear-gradient(135deg, #00e5ff 0%, #0077ff 100%) !important;
+  color: #01030a !important;
+  font-weight: 800;
+  border-color: transparent !important;
+}
+
+/* Topbar, Buscador y Badges de Usuario */
+body.admin-neon-body .parclgo-search-pill,
+body.admin-neon-body .parclgo-search-input-box {
+  background: #020612 !important;
+  border: 1px solid rgba(0, 229, 255, 0.32) !important;
+  color: var(--admin-text-main) !important;
+}
+
+body.admin-neon-body .parclgo-search-pill input,
+body.admin-neon-body .parclgo-search-input-box input {
+  color: var(--admin-text-main) !important;
+  background: transparent !important;
+}
+
+body.admin-neon-body .parclgo-notif-btn,
+body.admin-neon-body .parclgo-user-badge {
+  background: #050b18 !important;
+  border: 1px solid rgba(0, 229, 255, 0.32) !important;
+  color: var(--admin-text-main) !important;
+}
+
+body.admin-neon-body #adminUserBadgeName {
+  color: var(--admin-text-cyan) !important;
+}
+
+body.admin-neon-body .parclgo-avatar-circle {
+  background: linear-gradient(135deg, #00e5ff 0%, #0077ff 100%) !important;
+  color: #01030a !important;
+  font-weight: 900;
+}
+
+/* KPI Cards (.parclgo-kpi-val, icon, trend) */
+body.admin-neon-body .parclgo-kpi-card {
+  background: linear-gradient(165deg, #061024 0%, #020612 100%) !important;
+  border: 1px solid rgba(0, 229, 255, 0.28) !important;
+}
+
+body.admin-neon-body .parclgo-kpi-icon {
+  background: rgba(0, 229, 255, 0.12) !important;
+  color: #22d3ee !important;
+  border: 1px solid rgba(0, 229, 255, 0.35);
+}
+
+body.admin-neon-body .parclgo-kpi-val {
+  color: #22d3ee !important;
+  text-shadow: 0 0 12px rgba(0, 229, 255, 0.35);
+}
+
+body.admin-neon-body .parclgo-kpi-label {
+  color: var(--admin-text-silver) !important;
+}
+
+body.admin-neon-body .parclgo-kpi-sub,
+body.admin-neon-body .parclgo-kpi-trend {
+  color: var(--admin-text-muted) !important;
+}
+
+/* Tarjetas principales (.parclgo-card) y Tablas (.parclgo-table) — CERO BLANCO */
+body.admin-neon-body .parclgo-card {
+  background: linear-gradient(165deg, #050b18 0%, #020612 100%) !important;
+  border: 1px solid rgba(0, 229, 255, 0.28) !important;
+  color: var(--admin-text-main) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65) !important;
+}
+
+body.admin-neon-body .parclgo-card h2,
+body.admin-neon-body .parclgo-card h3,
+body.admin-neon-body .parclgo-card h4,
+body.admin-neon-body .admin-section-header h3 {
+  color: var(--admin-text-cyan) !important;
+}
+
+body.admin-neon-body .parclgo-card p,
+body.admin-neon-body .admin-section-subtitle,
+body.admin-neon-body .saas-page-subtitle {
+  color: var(--admin-text-silver) !important;
+}
+
+body.admin-neon-body .parclgo-select {
+  background: #020612 !important;
+  color: var(--admin-text-main) !important;
+  border: 1px solid rgba(0, 229, 255, 0.35) !important;
+}
+
+body.admin-neon-body .parclgo-btn-add {
+  background: linear-gradient(135deg, #00e5ff 0%, #0077ff 100%) !important;
+  color: #01030a !important;
+  font-weight: 800 !important;
+  border: none !important;
+}
+
+body.admin-neon-body .parclgo-table {
+  background: #030816 !important;
+  color: var(--admin-text-main) !important;
+}
+
+body.admin-neon-body .parclgo-table thead th {
+  background: #071226 !important;
+  color: #22d3ee !important;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.3) !important;
+}
+
+body.admin-neon-body .parclgo-table tbody tr {
+  background: #030816 !important;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.14) !important;
+}
+
+/* Hover sutil en azul/cian oscuro — NUNCA blanco en PC ni en móvil */
+body.admin-neon-body .parclgo-table tbody tr:hover {
+  background: rgba(0, 229, 255, 0.08) !important;
+}
+
+body.admin-neon-body .parclgo-table tbody td {
+  color: var(--admin-text-main) !important;
+  background: transparent !important;
+}
+
+body.admin-neon-body .parclgo-table tbody td strong,
+body.admin-neon-body .parclgo-table tbody td b {
+  color: #67e8f9 !important;
+}
+
+body.admin-neon-body .parclgo-table tbody td small,
+body.admin-neon-body .parclgo-table tbody td span {
+  color: var(--admin-text-silver);
+}
+
+/* Botones Danger y Modales Admin */
+body.admin-neon-body .saas-btn-danger {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #fca5a5 !important;
+  border: 1px solid rgba(248, 113, 113, 0.45) !important;
+}
+
+body.admin-neon-body .saas-btn-danger:hover {
+  background: rgba(239, 68, 68, 0.28) !important;
+  color: #fecaca !important;
+}
