@@ -116,57 +116,23 @@ def enforce_expired_services_in_db():
             if latest_sub.estado != "aprobado":
                 continue
 
-            # Los folios no vencen por calendario; solo suspender si tiene fecha_fin explícita y ya venció
-            fecha_fin = latest_sub.fecha_fin
-            if not fecha_fin:
-                continue
-
-            delta = (fecha_fin.date() - now_caracas.date()).days
-            esta_vencido = delta <= 0
-
-            if esta_vencido:
-                msg_corte = (
-                    "Tu suscripción mensual de ZNexica POS ha vencido. "
-                    "Por favor renueva tu plan (Beginner, Pro o Ultra) para continuar operando."
-                )
-                if not c.esta_bloqueado:
-                    c.esta_bloqueado = True
-                    c.motivo_bloqueo = msg_corte
-                    db.query(models.SesionDispositivo).filter(
-                        models.SesionDispositivo.usuario_id == c.id
-                    ).update({"esta_activo": False})
-                    try:
-                        from app.services.provisioning import sync_app_access
-                        sync_app_access(db, c, active=False, reason="Vencimiento de ciclo mensual")
-                    except Exception as _sync_err:
-                        print(f"[WARN] Error notificando suspensión en App a {c.email}: {_sync_err}")
-                    updated = True
-
-                access_rec = db.query(models.AccesoMiniposApi).filter(
-                    models.AccesoMiniposApi.telefono == c.telefono
-                ).first()
-                if not access_rec:
-                    access_rec = models.AccesoMiniposApi(
-                        telefono=c.telefono,
-                        acceso_concedido=False,
-                        esta_bloqueado=True,
-                        estado="vencido",
-                        plan_activo="ninguno",
-                        mensaje_bloqueo=c.motivo_bloqueo or msg_corte,
-                        fecha_expiracion=fecha_fin,
-                        ultima_sincronizacion=now_caracas
-                    )
-                    db.add(access_rec)
-                    updated = True
-                elif access_rec.acceso_concedido or not access_rec.esta_bloqueado or access_rec.estado != "vencido":
-                    access_rec.acceso_concedido = False
-                    access_rec.esta_bloqueado = True
-                    access_rec.estado = "vencido"
-                    access_rec.plan_activo = "ninguno"
-                    access_rec.mensaje_bloqueo = c.motivo_bloqueo or msg_corte
-                    access_rec.fecha_expiracion = fecha_fin
-                    access_rec.ultima_sincronizacion = now_caracas
-                    updated = True
+            # Modelo por Lotes de Números de Control: la app es gratuita y no se corta por calendario.
+            # Solo verificamos que su registro de acceso refleje el total de folios aprobados.
+            total_folios_aprobados = sum(
+                (s.folios_incluidos or 0)
+                for s in db.query(models.Suscripcion).filter(
+                    models.Suscripcion.usuario_id == c.id,
+                    models.Suscripcion.estado == "aprobado"
+                ).all()
+            )
+            access_rec = db.query(models.AccesoMiniposApi).filter(
+                models.AccesoMiniposApi.telefono == c.telefono
+            ).first()
+            if access_rec and (access_rec.folios_incluidos or 0) != total_folios_aprobados:
+                access_rec.folios_incluidos = total_folios_aprobados
+                access_rec.fecha_expiracion = None
+                access_rec.ultima_sincronizacion = now_caracas
+                updated = True
 
         if updated:
             db.commit()

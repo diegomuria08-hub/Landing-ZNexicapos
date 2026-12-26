@@ -1371,17 +1371,8 @@ function renderClientsTable(clients) {
 
     const initials = (c.nombre_completo || 'CL').split(' ').map(n => n[0]).filter(Boolean).slice(0, 2).join('').toUpperCase() || 'CL';
     
-    // Badge de vigencia / folios sin vencimiento
-    let cycleBadge = '';
-    if (c.fecha_fin === 'Sin Vencimiento' || !c.fecha_fin) {
-      cycleBadge = `<span style="background: rgba(0, 229, 255, 0.14); color: #38f6ff; border: 1px solid rgba(0, 229, 255, 0.45); padding: 0.22rem 0.55rem; border-radius: 999px; font-weight: 700; font-size: 0.76rem; display: inline-block;">♾️ Folios Sin Vencimiento</span>`;
-    } else if (c.esta_vencido) {
-      cycleBadge = `<span style="background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.45); padding: 0.22rem 0.55rem; border-radius: 999px; font-weight: 700; font-size: 0.76rem; display: inline-block;">🔴 Vencido (${c.dias_restantes} días)</span>`;
-    } else if (c.dias_restantes <= 5) {
-      cycleBadge = `<span style="background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); padding: 0.22rem 0.55rem; border-radius: 999px; font-weight: 700; font-size: 0.76rem; display: inline-block;">⚠️ Vence en ${c.dias_restantes} días</span>`;
-    } else {
-      cycleBadge = `<span style="background: rgba(0, 229, 255, 0.14); color: #38f6ff; border: 1px solid rgba(0, 229, 255, 0.45); padding: 0.22rem 0.55rem; border-radius: 999px; font-weight: 700; font-size: 0.76rem; display: inline-block;">⚡ ${c.dias_restantes} días restantes</span>`;
-    }
+    // Badge de lote de folios comprados (sin vencimiento ni corte)
+    let cycleBadge = `<span style="background: rgba(0, 229, 255, 0.14); color: #38f6ff; border: 1px solid rgba(0, 229, 255, 0.45); padding: 0.22rem 0.55rem; border-radius: 999px; font-weight: 700; font-size: 0.76rem; display: inline-block;">♾️ ${(c.folios_incluidos || 0).toLocaleString()} Folios • Sin Vencimiento</span>`;
 
     // Badge y mensaje de estado del servicio
     let serviceBadge = '';
@@ -1411,8 +1402,8 @@ function renderClientsTable(clients) {
     let serviceActionBtn = '';
     if (c.esta_bloqueado) {
       serviceActionBtn = `
-        <button type="button" class="saas-btn-primary" style="padding: 0.38rem 0.7rem; font-size: 0.78rem;" onclick="handleReactivateClient(${c.id}, '${escapeJs(c.nombre_completo)}')" title="Restablecer acceso y renovar ciclo por 30 días">
-          ✅ Reactivar (30d)
+        <button type="button" class="saas-btn-primary" style="padding: 0.38rem 0.7rem; font-size: 0.78rem;" onclick="handleReactivateClient(${c.id}, '${escapeJs(c.nombre_completo)}')" title="Habilitar acceso y acreditar lote">
+          ✅ Habilitar Acceso
         </button>
       `;
     } else if (c.estado_servicio === 'error_sync_app') {

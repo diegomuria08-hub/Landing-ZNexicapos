@@ -40,38 +40,24 @@ def check_access(phone: str, db: Session = Depends(get_db)):
 
     # Si el usuario está registrado
     if usuario:
-        # 1. Buscar suscripción aprobada más reciente para validar fecha de corte / vencimiento
-        active_sub = db.query(models.Suscripcion).filter(
+        # 1. Sumar todos los lotes de Números de Control (Folios) aprobados (sin cortes por fecha)
+        approved_subs = db.query(models.Suscripcion).filter(
             models.Suscripcion.usuario_id == usuario.id,
             models.Suscripcion.estado == "aprobado"
-        ).order_by(models.Suscripcion.id.desc()).first()
+        ).order_by(models.Suscripcion.id.desc()).all()
 
+        active_sub = approved_subs[0] if approved_subs else None
+        total_folios = sum((s.folios_incluidos or 0) for s in approved_subs)
         fecha_fin = None
         esta_vencido = False
-        if active_sub:
-            fecha_fin = active_sub.fecha_fin
-            if fecha_fin:
-                delta = (fecha_fin.date() - now_caracas.date()).days
-                esta_vencido = delta <= 0
 
-            # CORTE AUTOMÁTICO SOLO SI TIENE FECHA DE CORTE EXPLÍCITA Y VENCIÓ
-            if esta_vencido and not usuario.esta_bloqueado:
-                usuario.esta_bloqueado = True
-                usuario.motivo_bloqueo = "Tu combo de folios en ZNexicaPos requiere renovación. Adquiere un nuevo combo para continuar operando."
-                db.query(models.SesionDispositivo).filter(
-                    models.SesionDispositivo.usuario_id == usuario.id
-                ).update({"esta_activo": False})
-
-        # 2. Si el usuario está bloqueado (manualmente por admin o automáticamente por vencimiento)
-        if usuario.esta_bloqueado or esta_vencido:
-            estado_corte = "vencido" if esta_vencido else "suspendido"
+        # 2. Solo si el usuario fue bloqueado explícitamente por administración
+        if usuario.esta_bloqueado:
+            estado_corte = "suspendido"
             msg = (
                 usuario.motivo_bloqueo
-                or "Sin folios activos o servicio suspendido. Activa tu combo (Starter o Pro) para habilitar el acceso."
+                or "Cuenta suspendida por administración."
             )
-            if not usuario.esta_bloqueado:
-                usuario.esta_bloqueado = True
-                usuario.motivo_bloqueo = msg
 
             if record:
                 record.acceso_concedido = False
@@ -101,61 +87,36 @@ def check_access(phone: str, db: Session = Depends(get_db)):
                 db.refresh(new_rec)
                 return new_rec
 
-        # 3. Si tiene suscripción aprobada y vigente (no vencida y no bloqueada)
-        if active_sub and not esta_vencido:
-            if record:
-                record.acceso_concedido = True
-                record.esta_bloqueado = False
-                record.estado = "activo"
-                record.plan_activo = active_sub.codigo_plan
-                record.mensaje_bloqueo = ""
-                record.fecha_expiracion = fecha_fin
-                record.ultima_sincronizacion = now_caracas
-                db.commit()
-                db.refresh(record)
-                return record
-            else:
-                new_rec = models.AccesoMiniposApi(
-                    telefono=usuario.telefono,
-                    acceso_concedido=True,
-                    esta_bloqueado=False,
-                    estado="activo",
-                    plan_activo=active_sub.codigo_plan,
-                    mensaje_bloqueo="",
-                    fecha_expiracion=fecha_fin,
-                    ultima_sincronizacion=now_caracas
-                )
-                db.add(new_rec)
-                db.commit()
-                db.refresh(new_rec)
-                return new_rec
+        # 3. La app es gratuita y no se corta por fecha: acceso concedido mientras no esté bloqueado por admin
+        plan_code_resp = active_sub.codigo_plan if active_sub else "FREE"
+        if record:
+            record.acceso_concedido = True
+            record.esta_bloqueado = False
+            record.estado = "activo"
+            record.plan_activo = plan_code_resp
+            record.folios_incluidos = total_folios
+            record.mensaje_bloqueo = ""
+            record.fecha_expiracion = None
+            record.ultima_sincronizacion = now_caracas
+            db.commit()
+            db.refresh(record)
+            return record
         else:
-            # Registrado pero sin pago aprobado -> Bloqueado / Pendiente
-            msg = "Tu cuenta no posee un plan mensual activo o está pendiente de aprobación en ZNexica POS."
-            if record:
-                record.acceso_concedido = False
-                record.esta_bloqueado = True
-                record.estado = "bloqueado"
-                record.plan_activo = "ninguno"
-                record.mensaje_bloqueo = msg
-                record.ultima_sincronizacion = now_caracas
-                db.commit()
-                db.refresh(record)
-                return record
-            else:
-                new_rec = models.AccesoMiniposApi(
-                    telefono=usuario.telefono,
-                    acceso_concedido=False,
-                    esta_bloqueado=True,
-                    estado="bloqueado",
-                    plan_activo="ninguno",
-                    mensaje_bloqueo=msg,
-                    ultima_sincronizacion=now_caracas
-                )
-                db.add(new_rec)
-                db.commit()
-                db.refresh(new_rec)
-                return new_rec
+            new_rec = models.AccesoMiniposApi(
+                telefono=usuario.telefono,
+                acceso_concedido=True,
+                esta_bloqueado=False,
+                estado="activo",
+                plan_activo=plan_code_resp,
+                folios_incluidos=total_folios,
+                mensaje_bloqueo="",
+                fecha_expiracion=None,
+                ultima_sincronizacion=now_caracas
+            )
+            db.add(new_rec)
+            db.commit()
+            db.refresh(new_rec)
+            return new_rec
 
     # Si no existe el usuario en el sistema
     return models.AccesoMiniposApi(

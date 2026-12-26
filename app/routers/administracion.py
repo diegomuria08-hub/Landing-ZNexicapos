@@ -107,30 +107,39 @@ def update_subscription_status(
                 models.SesionDispositivo.usuario_id == usuario.id
             ).update({"esta_activo": False})
 
-        # Sincronizar en AccesoMiniposApi conservando el plan real elegido (BEGINNER, PRO, ULTRA)
+        # Acumular total de folios aprobados del cliente en AccesoMiniposApi (sin corte por fecha)
+        db.flush()
+        approved_subs = db.query(models.Suscripcion).filter(
+            models.Suscripcion.usuario_id == usuario.id,
+            models.Suscripcion.estado == "aprobado"
+        ).all()
+        total_folios_aprobados = sum((s.folios_incluidos or 0) for s in approved_subs)
+
         access_rec = db.query(models.AccesoMiniposApi).filter(
             models.AccesoMiniposApi.telefono == usuario.telefono
         ).first()
         if not access_rec:
             access_rec = models.AccesoMiniposApi(
                 telefono=usuario.telefono,
-                acceso_concedido=(new_status == "aprobado"),
-                esta_bloqueado=(new_status != "aprobado"),
-                estado="activo" if new_status == "aprobado" else "bloqueado",
-                plan_activo=sub.codigo_plan if new_status == "aprobado" else "ninguno",
-                mensaje_bloqueo="" if new_status == "aprobado" else "Acceso restringido por suscripción mensual no aprobada.",
-                fecha_expiracion=cycle_end if new_status == "aprobado" else None,
+                acceso_concedido=True,
+                esta_bloqueado=False,
+                estado="activo",
+                plan_activo=sub.codigo_plan if new_status == "aprobado" else "FREE",
+                folios_incluidos=total_folios_aprobados,
+                mensaje_bloqueo="",
+                fecha_expiracion=None,
                 ultima_sincronizacion=now_caracas
             )
             db.add(access_rec)
         else:
-            access_rec.acceso_concedido = (new_status == "aprobado")
-            access_rec.esta_bloqueado = (new_status != "aprobado")
-            access_rec.estado = "activo" if new_status == "aprobado" else "bloqueado"
-            access_rec.plan_activo = sub.codigo_plan if new_status == "aprobado" else "ninguno"
-            access_rec.mensaje_bloqueo = "" if new_status == "aprobado" else "Acceso restringido por suscripción mensual no aprobada."
+            access_rec.acceso_concedido = True
+            access_rec.esta_bloqueado = False
+            access_rec.estado = "activo"
             if new_status == "aprobado":
-                access_rec.fecha_expiracion = cycle_end
+                access_rec.plan_activo = sub.codigo_plan
+            access_rec.folios_incluidos = total_folios_aprobados
+            access_rec.mensaje_bloqueo = ""
+            access_rec.fecha_expiracion = None
             access_rec.ultima_sincronizacion = now_caracas
 
     db.commit()
@@ -227,84 +236,46 @@ def get_all_clients(
         sub_estado = latest_sub.estado if latest_sub else ("aprobado" if not c.esta_bloqueado else "suspendido")
         fecha_inicio = latest_sub.fecha_inicio if (latest_sub and latest_sub.fecha_inicio) else (c.creado_en or now_caracas)
         
-        # Los folios NO caducan por calendario (solo si se asignó fecha_fin manual)
-        fecha_fin = latest_sub.fecha_fin if (latest_sub and latest_sub.fecha_fin) else None
-        if fecha_fin:
-            delta = (fecha_fin.date() - now_caracas.date()).days
-            dias_restantes = max(0, delta)
-            esta_vencido = delta <= 0
-        else:
-            dias_restantes = 9999
-            esta_vencido = False
-
-        # CORTE / SUSPENSIÓN AUTOMÁTICA DE SERVICIO SI EL CLIENTE YA SE PASÓ DE LA FECHA DE VENCIMIENTO
-        if esta_vencido and sub_estado == "aprobado":
-            motivo_vencimiento = "Servicio suspendido automáticamente por ciclo mensual vencido. Renueva tu Plan Mensual (Beginner, Pro o Ultra) para continuar."
-            if not c.esta_bloqueado:
-                c.esta_bloqueado = True
-                c.motivo_bloqueo = motivo_vencimiento
-                db.query(models.SesionDispositivo).filter(
-                    models.SesionDispositivo.usuario_id == c.id
-                ).update({"esta_activo": False})
-                sync_app_access(db, c, active=False, reason="Ciclo mensual vencido")
-                db_dirty = True
-
-            if not access_rec:
-                access_rec = models.AccesoMiniposApi(
-                    telefono=c.telefono,
-                    acceso_concedido=False,
-                    esta_bloqueado=True,
-                    estado="vencido",
-                    plan_activo="ninguno",
-                    mensaje_bloqueo=c.motivo_bloqueo or motivo_vencimiento,
-                    fecha_expiracion=fecha_fin,
-                    ultima_sincronizacion=now_caracas
-                )
-                db.add(access_rec)
-                db_dirty = True
-            elif access_rec.acceso_concedido or not access_rec.esta_bloqueado or access_rec.estado != "vencido":
-                access_rec.acceso_concedido = False
-                access_rec.esta_bloqueado = True
-                access_rec.estado = "vencido"
-                access_rec.plan_activo = "ninguno"
-                access_rec.mensaje_bloqueo = c.motivo_bloqueo or motivo_vencimiento
-                access_rec.fecha_expiracion = fecha_fin
-                access_rec.ultima_sincronizacion = now_caracas
-                db_dirty = True
+        # Modelo por Lotes de Folios: no hay vencimiento por calendario ni corte automático.
+        approved_subs = db.query(models.Suscripcion).filter(
+            models.Suscripcion.usuario_id == c.id,
+            models.Suscripcion.estado == "aprobado"
+        ).all()
+        lotes_aprobados_count = len(approved_subs)
+        total_folios_comprados = sum((s.folios_incluidos or 0) for s in approved_subs)
+        folios_count = total_folios_comprados if total_folios_comprados > 0 else folios_count
+        dias_restantes = 9999
+        esta_vencido = False
 
         prov_status = latest_sub.tenant_provisioning_status if latest_sub else "pendiente"
         prov_err = (latest_sub.tenant_error_detail or "") if latest_sub else ""
 
-        # Determinación transparente del estado del cliente en el flujo de negocio:
-        if sub_estado == "pendiente":
+        # Determinación transparente del estado del cliente (solo verificación de lotes y renovación):
+        if sub_estado == "pendiente" and lotes_aprobados_count == 0:
             estado_servicio = "pendiente_aprobacion"
             badge_label = "Pendiente Aprobación"
             mensaje_servicio = f"{plan_name} en espera de verificación de pago."
             servicio_activo = False
-        elif esta_vencido:
-            estado_servicio = "vencido"
-            badge_label = "Plan Mensual Vencido"
-            mensaje_servicio = c.motivo_bloqueo or "Suscripción mensual vencida. Requiere renovación."
-            servicio_activo = False
         elif c.esta_bloqueado:
             estado_servicio = "suspendido"
-            badge_label = "Servicio Suspendido"
-            mensaje_servicio = c.motivo_bloqueo or "Suscripción mensual suspendida. Requiere renovación."
+            badge_label = "Acceso Restringido"
+            mensaje_servicio = c.motivo_bloqueo or "Acceso restringido manualmente por administración."
             servicio_activo = False
         elif prov_status != "exitoso":
             estado_servicio = "error_sync_app"
             badge_label = "Pago OK • Falta Sync App"
-            mensaje_servicio = f"Pendiente crear en servidor App: {prov_err or 'Reintenta activar el servicio.'}"
+            mensaje_servicio = f"Pendiente sincronizar en servidor App: {prov_err or 'Reintenta habilitar acceso.'}"
             servicio_activo = False
-        elif dias_restantes <= 5:
-            estado_servicio = "por_vencer"
-            badge_label = f"Por Vencer ({dias_restantes} días)"
-            mensaje_servicio = f"Ciclo mensual próximo a corte. Restan {dias_restantes} días."
+        elif sub_estado == "pendiente" and lotes_aprobados_count > 0:
+            estado_servicio = "activo"
+            badge_label = "Renovación Pendiente"
+            mensaje_servicio = f"App gratuita activa ({total_folios_comprados:,} Folios acumulados). Nuevo lote en revisión."
             servicio_activo = True
         else:
             estado_servicio = "activo"
             badge_label = "Activo en la App"
-            mensaje_servicio = f"{plan_name} activo en Web y App Móvil."
+            lote_info = f" ({lotes_aprobados_count} lotes renovados)" if lotes_aprobados_count > 1 else ""
+            mensaje_servicio = f"App activa • {total_folios_comprados:,} Folios comprados{lote_info}."
             servicio_activo = True
 
         result.append({
