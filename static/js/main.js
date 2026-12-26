@@ -101,14 +101,14 @@ const TAB_DATA = {
   'tab-pos': {
     title: '🛒 Caja Rápida: Cobra en Segundos sin Usar Calculadora',
     tag: '3. Ventas Ágiles y Multi-Moneda',
-    desc: 'Despacha a tus clientes rápido y sin colas en el mostrador. Toca los productos en pantalla o escanea el código de barras con la cámara de tu teléfono; el sistema calcula automáticamente el total en Dólares (USD), Euros (EUR) y Bolívares (Bs) al instante, incluso si se va el internet.',
+    desc: 'Despacha a tus clientes rápido y sin colas en el mostrador. Toca los productos en pantalla o escanea el código de barras con la cámara de tu teléfono; el sistema calcula automáticamente el total en Dólares (USD), Euros (EUR) y Bolívares (Bs) al instante.',
     img: '/static/images/app_screens/04_punto_de_venta.png',
     mobileImg: '/static/images/app_screens/mobile_03_pos.png',
     bullets: [
       'Cálculo automático en USD, EUR y Bolívares sin errores de cuenta',
       'Busca por nombre o escanea códigos de barras desde el celular o lector',
       'Pausa una cuenta en espera mientras atiendes a otro cliente rápido',
-      'Sigue cobrando aunque falle el internet (Modo Sin Conexión)'
+      'Cobra en segundos con cálculo exacto y emisión ágil en mostrador'
     ]
   },
   'tab-onboarding': {
