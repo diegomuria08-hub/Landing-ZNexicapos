@@ -6671,3 +6671,178 @@ html.js-ready .znx-stagger-item.visible {
   opacity: 1;
   transform: translateY(0) scale(1);
 }
+
+
+/* ==========================================================================
+   V16.0: ELIMINAR VERDES EN HOVERS + MODALES OSCUROS MIAMI NEÓN (.modal-card)
+   ========================================================================== */
+
+/* Redefinir variables heredadas para erradicar el verde en todo el sitio público */
+body.znx-neon-body {
+  --green-primary: #00f0ff;
+  --green-dark: #0077ff;
+  --green-gradient: linear-gradient(135deg, #00f0ff 0%, #0077ff 100%);
+  --cyan-primary: #00f0ff;
+  --teal-accent: #0077ff;
+  --text-primary: #f8fafc;
+  --text-muted: #94a3b8;
+}
+
+/* Todos los hovers de botones en Cian Neón / Azul Eléctrico / Plata (CERO VERDE) */
+body.znx-neon-body .btn-primary:hover,
+body.znx-neon-body .nav-cta-btn:hover,
+body.znx-neon-body .btn-cta-white:hover,
+body.znx-neon-body .showcase-cta-btn:hover,
+body.znx-neon-body .modal-submit-btn:hover,
+body.znx-neon-body .btn-neon-pro:hover {
+  background: linear-gradient(135deg, #38f6ff 0%, #0ea5e9 100%) !important;
+  color: #01030a !important;
+  box-shadow: 0 0 32px rgba(0, 240, 255, 0.72) !important;
+  transform: translateY(-2px);
+}
+
+body.znx-neon-body .btn-neon-starter:hover {
+  background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%) !important;
+  color: #01030a !important;
+  box-shadow: 0 0 28px rgba(226, 232, 240, 0.5) !important;
+  transform: translateY(-2px);
+}
+
+body.znx-neon-body .btn-secondary:hover,
+body.znx-neon-body .view-switch-btn:hover,
+body.znx-neon-body .showcase-nav-btn:hover,
+body.znx-neon-body .mockup-expand-helper-btn:hover {
+  background: rgba(0, 240, 255, 0.14) !important;
+  border-color: #00f0ff !important;
+  color: #00f0ff !important;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.3) !important;
+}
+
+/* MODALES OSCUROS MIAMI NEÓN (.modal-card real de #clientAuthModal y #checkoutModal) */
+body.znx-neon-body .modal-overlay {
+  background: rgba(1, 3, 10, 0.86) !important;
+  backdrop-filter: blur(8px);
+}
+
+body.znx-neon-body .modal-card {
+  width: calc(100vw - 1.25rem) !important;
+  max-width: 520px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  padding: 1.35rem 1.2rem !important;
+  background: linear-gradient(165deg, #071022 0%, #020612 100%) !important;
+  color: #f8fafc !important;
+  border: 1.5px solid rgba(0, 240, 255, 0.5) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 0 50px rgba(0, 240, 255, 0.24), 0 24px 60px rgba(0, 0, 0, 0.85) !important;
+}
+
+body.znx-neon-body .modal-card .modal-title {
+  color: #f8fafc !important;
+}
+
+body.znx-neon-body .modal-card .modal-subtitle {
+  color: #94a3b8 !important;
+}
+
+body.znx-neon-body .modal-card .modal-close {
+  color: #94a3b8 !important;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 50%;
+}
+
+body.znx-neon-body .modal-card .modal-close:hover {
+  color: #00f0ff !important;
+  background: rgba(0, 240, 255, 0.14) !important;
+}
+
+/* Pestañas Crear Cuenta / Ya Tengo Cuenta dentro del Modal */
+body.znx-neon-body .client-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  background: #020612;
+  padding: 0.35rem;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  margin-bottom: 1.1rem;
+}
+
+body.znx-neon-body .auth-tab-btn {
+  background: transparent;
+  color: #94a3b8;
+  border: none;
+  border-radius: 10px;
+  padding: 0.65rem 0.5rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body.znx-neon-body .auth-tab-btn:hover {
+  color: #00f0ff !important;
+  background: rgba(0, 240, 255, 0.08) !important;
+}
+
+body.znx-neon-body .auth-tab-btn.active {
+  background: linear-gradient(135deg, #00f0ff 0%, #0077ff 100%) !important;
+  color: #01030a !important;
+  font-weight: 900;
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.42);
+}
+
+/* Inputs, Labels, Select y Tarjetas de Pago dentro del Modal */
+body.znx-neon-body .modal-card .form-group label {
+  color: #e2e8f0 !important;
+  font-weight: 600;
+}
+
+body.znx-neon-body .modal-card .form-input,
+body.znx-neon-body .modal-card select.form-input {
+  background: #020612 !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(0, 240, 255, 0.32) !important;
+}
+
+body.znx-neon-body .modal-card .form-input::placeholder {
+  color: #64748b !important;
+}
+
+body.znx-neon-body .modal-card .form-input:focus {
+  border-color: #00f0ff !important;
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.2) !important;
+}
+
+body.znx-neon-body .payment-details-wrapper,
+body.znx-neon-body .pm-inst-card {
+  background: #020612 !important;
+  border: 1px solid rgba(0, 240, 255, 0.3) !important;
+  color: #e2e8f0 !important;
+}
+
+body.znx-neon-body .pm-inst-card h4,
+body.znx-neon-body .pm-fallback-heading,
+body.znx-neon-body .pm-inst-title {
+  color: #00f0ff !important;
+}
+
+body.znx-neon-body .pm-inst-row,
+body.znx-neon-body .pm-inst-note {
+  color: #cbd5e1 !important;
+}
+
+body.znx-neon-body .pm-inst-copy-btn {
+  background: rgba(0, 240, 255, 0.14) !important;
+  color: #00f0ff !important;
+  border: 1px solid rgba(0, 240, 255, 0.45) !important;
+}
+
+body.znx-neon-body .pm-inst-copy-btn:hover {
+  background: #00f0ff !important;
+  color: #01030a !important;
+}
+
+body.znx-neon-body .btn-text-change {
+  color: #00f0ff !important;
+  border-color: rgba(0, 240, 255, 0.4) !important;
+}
