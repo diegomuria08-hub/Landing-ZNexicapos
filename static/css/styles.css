@@ -7483,3 +7483,165 @@ body.admin-neon-body .btn-micro-wa:hover {
   background: #38bdf8 !important;
   color: #01030a !important;
 }
+
+
+/* ==========================================================================
+   V24.0: TIPOGRAFÍA MODERNA + RESPONSIVIDAD EXTREMA (240px NOKIA -> 4K)
+   ========================================================================== */
+
+body.znx-neon-body {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body.znx-neon-body h1,
+body.znx-neon-body h2,
+body.znx-neon-body h3,
+body.znx-neon-body h4,
+body.znx-neon-body .hero-title,
+body.znx-neon-body .section-title,
+body.znx-neon-body .plan-name,
+body.znx-neon-body .plan-price,
+body.znx-neon-body .logo-text,
+body.znx-neon-body .parclgo-page-title {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif !important;
+  overflow-wrap: break-word;
+}
+
+/* Blindaje horizontal en tablas del Panel Admin para móvil y tablet */
+body.admin-neon-body .parclgo-main,
+body.admin-neon-body .parclgo-content,
+body.admin-neon-body .parclgo-card {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+body.admin-neon-body .parclgo-card {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 1023px) {
+  body.admin-neon-body .parclgo-table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body.admin-neon-body .parclgo-topbar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.75rem !important;
+    padding: 0.85rem !important;
+  }
+
+  body.admin-neon-body .parclgo-search-pill {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  body.admin-neon-body .parclgo-topbar-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  body.admin-neon-body .parclgo-toolbar,
+  body.admin-neon-body .parclgo-filter-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.65rem !important;
+  }
+
+  body.admin-neon-body .parclgo-search-input-box,
+  body.admin-neon-body .parclgo-select,
+  body.admin-neon-body .parclgo-btn-add {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
+
+/* Pantallas pequeñas y "Nokia chiquitito" (240px - 400px) */
+@media (max-width: 400px) {
+  body.znx-neon-body .container {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  body.znx-neon-body .logo-img {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  body.znx-neon-body .logo-text {
+    font-size: 1rem !important;
+  }
+
+  body.znx-neon-body .logo-subtitle {
+    font-size: 0.58rem !important;
+  }
+
+  body.znx-neon-body .navbar-crown-badge {
+    padding: 0.22rem 0.42rem !important;
+    font-size: 0.7rem !important;
+  }
+
+  body.znx-neon-body .hero {
+    padding: 4.9rem 0 2.5rem !important;
+  }
+
+  body.znx-neon-body .hero-title {
+    font-size: clamp(1.48rem, 7vw, 1.95rem) !important;
+  }
+
+  body.znx-neon-body .hero-badge {
+    font-size: 0.72rem !important;
+    padding: 0.38rem 0.7rem !important;
+  }
+
+  body.znx-neon-body .super-phrase-card {
+    padding: 0.85rem 0.9rem !important;
+  }
+
+  body.znx-neon-body .super-phrase-lead,
+  body.znx-neon-body .super-phrase-body,
+  body.znx-neon-body .super-phrase-close {
+    font-size: 0.86rem !important;
+  }
+
+  body.znx-neon-body .plan-card {
+    padding: 1.15rem 0.9rem !important;
+  }
+
+  body.znx-neon-body .plan-price {
+    font-size: clamp(1.85rem, 8.5vw, 2.25rem) !important;
+  }
+
+  body.znx-neon-body .plan-badge {
+    font-size: 0.68rem !important;
+    padding: 0.3rem 0.65rem !important;
+  }
+
+  body.admin-neon-body .parclgo-kpi-grid {
+    grid-template-columns: 1fr !important;
+    gap: 0.7rem !important;
+  }
+
+  body.admin-neon-body .parclgo-card {
+    padding: 0.85rem 0.7rem !important;
+  }
+}
+
+@media (max-width: 319px) {
+  body.znx-neon-body .logo-subtitle,
+  body.znx-neon-body .navbar-crown-badge {
+    display: none !important;
+  }
+
+  body.znx-neon-body .trust-grid,
+  body.znx-neon-body .sectors-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
