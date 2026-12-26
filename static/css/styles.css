@@ -7284,3 +7284,28 @@ body.admin-neon-body .saas-btn-danger:hover {
   background: rgba(239, 68, 68, 0.28) !important;
   color: #fecaca !important;
 }
+
+
+/* Barra de progreso animada dentro del Loader Neón (v19.0) */
+.znx-loader-bar-track {
+  width: 210px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(0, 229, 255, 0.14);
+  overflow: hidden;
+  border: 1px solid rgba(0, 229, 255, 0.28);
+}
+
+.znx-loader-bar-fill {
+  width: 45%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00e5ff 0%, #0077ff 50%, #67e8f9 100%);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.65);
+  animation: znxBarSlide 1.15s ease-in-out infinite;
+}
+
+@keyframes znxBarSlide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(240%); }
+}

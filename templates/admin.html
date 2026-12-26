@@ -6,7 +6,7 @@
   <title>Panel de Administración — ZNexicaPos</title>
   <meta name="description" content="Panel de administración y gestión de suscripciones y pagos de ZNexicaPos.">
   <link rel="icon" type="image/jpeg" href="/static/images/logo_znexica_neon.jpg">
-  <link rel="stylesheet" href="/static/css/styles.css?v=18.0">
+  <link rel="stylesheet" href="/static/css/styles.css?v=19.0">
   <style>
     /* Estilos específicos para armonizar el dashboard en light-mode */
     .admin-header-bar {
@@ -107,6 +107,17 @@
   </style>
 </head>
 <body class="znx-neon-body admin-neon-body">
+
+  <!-- PANTALLA DE CARGA GLOBAL NEÓN ADMIN -->
+  <div id="znxGlobalLoader" class="znx-global-loader" aria-hidden="true" role="status">
+    <div class="znx-loader-card">
+      <div class="znx-loader-ring">
+        <img src="/static/images/logo_znexica_neon.jpg" alt="ZNexicaPos" class="znx-loader-logo">
+      </div>
+      <p id="znxLoaderText" class="znx-loader-text">Procesando...</p>
+      <div class="znx-loader-bar-track"><div class="znx-loader-bar-fill"></div></div>
+    </div>
+  </div>
 
   <!-- Header / Barra de Navegación Admin (Solo en Login) -->
   <header class="navbar" id="adminTopHeader">

@@ -1122,23 +1122,29 @@ function formatUsdPrice(amount) {
   return Number.isInteger(num) ? `$${num}` : `$${num.toFixed(2)}`;
 }
 
+let isOpeningCheckout = false;
+
 // Punto de entrada al seleccionar un combo de Folios (Starter 1.200 F o Pro 5.000 F)
 function openCheckoutModal(planCode, planName, planPrice) {
+  if (isOpeningCheckout) return;
+  isOpeningCheckout = true;
+
   const code = planCode || 'STARTER';
   const name = planName || 'Plan Starter • 1.200 Folios (Sin Vencimiento)';
   const price = Number(planPrice ?? 180);
   pendingPlan = { code, name, price };
 
-  showZnxLoader('Preparando tu combo de folios...');
+  showZnxLoader('Preparando tu combo de folios ZNexicaPos...');
   setTimeout(() => {
     hideZnxLoader();
+    isOpeningCheckout = false;
     const session = getClientSession();
     if (!session) {
       openClientAuthModal();
     } else {
       proceedToCheckout(code, name, price);
     }
-  }, 200);
+  }, 5000);
 }
 
 function proceedToCheckout(planCode, planName, planPrice) {

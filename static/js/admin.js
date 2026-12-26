@@ -54,12 +54,33 @@ function toggleAdminPassVisibility() {
   }
 }
 
+function showAdminLoader(message = 'Procesando en el servidor...') {
+  const loader = document.getElementById('znxGlobalLoader');
+  const txt = document.getElementById('znxLoaderText');
+  if (txt) txt.textContent = message;
+  if (loader) {
+    loader.classList.add('active');
+    loader.setAttribute('aria-hidden', 'false');
+  }
+}
+
+function hideAdminLoader() {
+  const loader = document.getElementById('znxGlobalLoader');
+  if (loader) {
+    loader.classList.remove('active');
+    loader.setAttribute('aria-hidden', 'true');
+  }
+}
+
 async function handleAdminLogin(event) {
   event.preventDefault();
   const user = document.getElementById('adminUser').value.trim();
   const pass = document.getElementById('adminPass').value;
   const errorBox = document.getElementById('adminLoginError');
+  const submitBtn = event.target ? event.target.querySelector('button[type="submit"]') : null;
   if (errorBox) errorBox.style.display = 'none';
+  if (submitBtn) submitBtn.disabled = true;
+  showAdminLoader('Verificando credenciales administrativas...');
 
   try {
     const res = await fetch('/api/autenticacion/login', {
@@ -99,6 +120,9 @@ async function handleAdminLogin(event) {
     } else {
       alert('Error de conexión.');
     }
+  } finally {
+    hideAdminLoader();
+    if (submitBtn) submitBtn.disabled = false;
   }
 }
 
