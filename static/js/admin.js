@@ -1374,13 +1374,13 @@ function renderClientsTable(clients) {
     // Badge de vigencia / folios sin vencimiento
     let cycleBadge = '';
     if (c.fecha_fin === 'Sin Vencimiento' || !c.fecha_fin) {
-      cycleBadge = `<span style="background: #e0f2fe; color: #0369a1; padding: 0.2rem 0.5rem; border-radius: 6px; font-weight: 700; font-size: 0.76rem; display: inline-block;">♾️ Folios Sin Vencimiento</span>`;
+      cycleBadge = `<span style="background: rgba(0, 229, 255, 0.14); color: #38f6ff; border: 1px solid rgba(0, 229, 255, 0.45); padding: 0.22rem 0.55rem; border-radius: 999px; font-weight: 700; font-size: 0.76rem; display: inline-block;">♾️ Folios Sin Vencimiento</span>`;
     } else if (c.esta_vencido) {
-      cycleBadge = `<span style="background: #fee2e2; color: #991b1b; padding: 0.2rem 0.5rem; border-radius: 6px; font-weight: 700; font-size: 0.76rem; display: inline-block;">🔴 Vencido (${c.dias_restantes} días)</span>`;
+      cycleBadge = `<span style="background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.45); padding: 0.22rem 0.55rem; border-radius: 999px; font-weight: 700; font-size: 0.76rem; display: inline-block;">🔴 Vencido (${c.dias_restantes} días)</span>`;
     } else if (c.dias_restantes <= 5) {
-      cycleBadge = `<span style="background: #fef3c7; color: #92400e; padding: 0.2rem 0.5rem; border-radius: 6px; font-weight: 700; font-size: 0.76rem; display: inline-block;">⚠️ Vence en ${c.dias_restantes} días</span>`;
+      cycleBadge = `<span style="background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); padding: 0.22rem 0.55rem; border-radius: 999px; font-weight: 700; font-size: 0.76rem; display: inline-block;">⚠️ Vence en ${c.dias_restantes} días</span>`;
     } else {
-      cycleBadge = `<span style="background: #dcfce7; color: #166534; padding: 0.2rem 0.5rem; border-radius: 6px; font-weight: 700; font-size: 0.76rem; display: inline-block;">🟢 ${c.dias_restantes} días restantes</span>`;
+      cycleBadge = `<span style="background: rgba(0, 229, 255, 0.14); color: #38f6ff; border: 1px solid rgba(0, 229, 255, 0.45); padding: 0.22rem 0.55rem; border-radius: 999px; font-weight: 700; font-size: 0.76rem; display: inline-block;">⚡ ${c.dias_restantes} días restantes</span>`;
     }
 
     // Badge y mensaje de estado del servicio
@@ -1404,7 +1404,7 @@ function renderClientsTable(clients) {
       statusMsgColor = '#b45309';
     } else {
       serviceBadge = `<span class="parclgo-badge parclgo-badge-active"><span class="parclgo-badge-dot"></span>Activo en la App</span>`;
-      statusMsgColor = '#059669';
+      statusMsgColor = '#22d3ee';
     }
 
     // Botones de acción de servicio
@@ -1444,7 +1444,7 @@ function renderClientsTable(clients) {
     tr.innerHTML = `
       <td>
         <div class="parclgo-cell-user">
-          <div class="parclgo-user-avatar" style="background: #4f46e5; color: #fff;">${initials}</div>
+          <div class="parclgo-user-avatar">${initials}</div>
           <div>
             <div class="parclgo-cell-bold">${escapeHtml(c.nombre_completo)}</div>
             <span class="parclgo-cell-sub">🏢 ${escapeHtml(c.nombre_empresa)}</span>
